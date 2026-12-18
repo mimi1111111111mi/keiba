@@ -38,9 +38,9 @@
     background: rgba(255,255,255,0.2);
     color: #fff;
     border: 1px solid rgba(255,255,255,0.4);
-    padding: 6px 10px;
+    padding: 6px 12px;
     border-radius: 6px;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: bold;
     cursor: pointer;
     white-space: nowrap;
@@ -76,7 +76,7 @@
     gap: 6px;
     align-items: center;
   }
-  select, input[type="text"], input[type="number"] {
+  select, input[type="text"], input[type="number"], input[type="password"] {
     width: 100%;
     padding: 8px;
     border: 1px solid var(--border);
@@ -111,28 +111,23 @@
     white-space: nowrap;
   }
 
-  /* アクションバー */
+  /* アクションバー（買い目登録のみ） */
   .action-bar {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr;
-    gap: 6px;
     margin-bottom: 10px;
   }
   .btn-action {
-    padding: 10px 6px;
+    width: 100%;
+    padding: 12px 10px;
     border: none;
     border-radius: 8px;
-    font-size: 0.82rem;
+    font-size: 0.95rem;
     font-weight: bold;
     color: #fff;
     cursor: pointer;
     text-align: center;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.14);
   }
-  .btn-vote { background: var(--accent); font-size: 0.9rem; }
-  .btn-lock { background: #546e7a; }
-  .btn-lock.closed { background: var(--danger); }
-  .btn-result { background: var(--info); }
+  .btn-vote { background: var(--accent); }
 
   /* ステータスバー */
   .status-banner {
@@ -411,11 +406,14 @@
     font-size: 0.95rem;
     cursor: pointer;
     margin-top: 8px;
+    color: #fff;
   }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-accent { background: var(--accent); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
   .btn-info { background: var(--info); color: #fff; }
+  .btn-lock { background: #546e7a; color: #fff; }
+  .btn-lock.closed { background: var(--danger); color: #fff; }
   .btn-gray { background: #e0e0e0; color: #333; }
 
   .player-select-item {
@@ -442,6 +440,19 @@
     margin-bottom: 10px;
     background: #fafafa;
   }
+  .settings-section {
+    margin-bottom: 14px;
+    padding: 10px;
+    background: #f8faf9;
+    border: 1px solid #dce6df;
+    border-radius: 8px;
+  }
+  .settings-section-title {
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
 </style>
 </head>
 <body>
@@ -451,7 +462,7 @@
     <div class="header-title">🐎 <span id="yearText">2026</span>年 G1予想バトル</div>
     <div class="header-sub">ログイン中: <strong id="headerPlayerName">未選択</strong> <span id="syncStatus" class="sync-badge">読込中...</span></div>
   </div>
-  <button class="btn-header" onclick="openSettingsModal()">⚙️ 設定・共有</button>
+  <button class="btn-header" onclick="openSettingsWithPassword()">⚙️ 設定</button>
 </header>
 
 <div class="container">
@@ -484,11 +495,9 @@
     </div>
   </div>
 
-  <!-- アクションバー -->
+  <!-- アクションバー（買い目登録のみ） -->
   <div class="action-bar">
     <button class="btn-action btn-vote" onclick="openVoteModal()">📝 買い目登録</button>
-    <button class="btn-action btn-lock" id="lockToggleBtn" onclick="toggleRaceLock()">🔓 締切にする</button>
-    <button class="btn-action btn-result" onclick="openResultModal()">🏁 結果入力</button>
   </div>
 
   <!-- ステータスバー -->
@@ -607,17 +616,28 @@
   </div>
 </div>
 
-<!-- ⑤ 設定・Firebase共有モーダル -->
+<!-- ⑤ 設定モーダル（パスワード0414保護・締切切替・結果入力・共有URL・Firebase） -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal-box">
     <div class="modal-header">
-      <span>⚙️ 設定・Firebase共有</span>
+      <span>⚙️ 管理者設定</span>
       <button class="modal-close" onclick="closeModal('settingsModal')">戻る</button>
     </div>
-    <div id="shareUrlBox" style="margin-bottom:14px; padding:10px; background:#f4f8f5; border:1px solid #c8e6c9; border-radius:8px;">
-      <div style="font-size:0.85rem; font-weight:bold; color:var(--primary); margin-bottom:6px;">🔗 プレイヤー専用URL一覧</div>
+
+    <!-- レース進行管理（締切・結果入力） -->
+    <div class="settings-section">
+      <div class="settings-section-title">🏇 選択中レースの進行管理：<span id="settingsRaceName"></span></div>
+      <button class="btn-full btn-lock" id="lockToggleBtn" onclick="toggleRaceLock()">🔓 締切にする</button>
+      <button class="btn-full btn-info" onclick="openResultFromSettings()">🏁 結果入力を開く</button>
+    </div>
+
+    <!-- プレイヤー専用URL -->
+    <div class="settings-section">
+      <div class="settings-section-title">🔗 プレイヤー専用URL一覧</div>
       <div id="settingsPlayerUrls" style="font-size:0.8rem;"></div>
     </div>
+
+    <!-- Firebase設定 -->
     <div style="margin-bottom:12px;">
       <label style="font-size:0.85rem; font-weight:bold; display:block; margin-bottom:4px;">
         Firebase Realtime Database URL
@@ -636,6 +656,7 @@
 <script>
 // ==================== 定数・マスターデータ ====================
 const DEFAULT_FIREBASE_URL = "https://keiba-g1-battle-default-rtdb.firebaseio.com/";
+const SETTINGS_PASSWORD = "0414";
 
 // レース倍率：ダービー=1倍、宝塚記念=2倍、ジャパンC=2倍、有馬記念=3倍、その他=1倍
 const RACES = [
@@ -1062,6 +1083,11 @@ async function toggleRaceLock() {
   renderAll();
 }
 
+function openResultFromSettings() {
+  closeModal("settingsModal");
+  openResultModal();
+}
+
 // ==================== ポイント計算ロジック ====================
 function truncate2(num) {
   return Math.floor(Math.round(num * 10000) / 100) / 100;
@@ -1476,6 +1502,12 @@ function renderAll() {
   }
 
   const rData = getRaceData(currentRaceId);
+  const raceMeta = RACES.find(r => r.id === currentRaceId);
+  const settingsRaceEl = document.getElementById("settingsRaceName");
+  if (settingsRaceEl && raceMeta) {
+    settingsRaceEl.textContent = raceMeta.name;
+  }
+
   const lockBtn = document.getElementById("lockToggleBtn");
   const banner = document.getElementById("statusBanner");
   const infoText = document.getElementById("raceInfoText");
@@ -1739,8 +1771,22 @@ function openRaceDetailModal(raceId) {
 }
 
 // ==================== ユーティリティ ====================
+function openSettingsWithPassword() {
+  const pw = prompt("管理者パスワード（4桁）を入力してください：");
+  if (pw === null) return;
+  if (pw.trim() !== SETTINGS_PASSWORD) {
+    return alert("パスワードが違います。");
+  }
+  openSettingsModal();
+}
+
 function openSettingsModal() {
   document.getElementById("firebaseUrlInput").value = firebaseUrl;
+  const raceMeta = RACES.find(r => r.id === currentRaceId);
+  if (raceMeta) {
+    document.getElementById("settingsRaceName").textContent = raceMeta.name;
+  }
+
   const urlsContainer = document.getElementById("settingsPlayerUrls");
   if (appState.players.length === 0) {
     urlsContainer.innerHTML = `<span style="color:var(--sub);">プレイヤー未登録です。</span>`;
