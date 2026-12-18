@@ -354,17 +354,18 @@
     white-space: nowrap;
   }
 
-  /* 投票モーダル内UI */
-  .method-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  /* 投票モーダル内UI（4タブ：通常・ボックス・軸1頭流し・フォーメーション） */
+  .method-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
   .method-btn {
     flex: 1;
-    padding: 8px;
+    padding: 8px 4px;
     border: 1px solid var(--border);
     background: #f9f9f9;
     border-radius: 6px;
     font-weight: bold;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     cursor: pointer;
+    white-space: nowrap;
   }
   .method-btn.active {
     background: var(--primary);
@@ -390,6 +391,50 @@
   }
   .num-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
   .num-btn.axis { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  /* フォーメーション列表示用UI */
+  .form-cols {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 12px;
+  }
+  .form-cols.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .form-cols.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .form-col {
+    background: #f8faf9;
+    border: 1px solid #dce6df;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .form-col-header {
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: var(--primary);
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #dce6df;
+  }
+  .form-col-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+  .form-num-btn {
+    padding: 7px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: #fff;
+    font-weight: bold;
+    font-size: 0.86rem;
+    cursor: pointer;
+    text-align: center;
+  }
+  .form-num-btn.selected {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
 
   .waku-1 { background: #ffffff; color: #000; border: 1px solid #999; }
   .waku-2 { background: #222222; color: #fff; }
@@ -469,7 +514,6 @@
 </header>
 
 <div class="container">
-  <!-- 選択エリア（左見出し1/3幅・右欄2/3幅） -->
   <div class="select-box">
     <div class="select-row">
       <div class="select-label">プレイヤー</div>
@@ -498,27 +542,21 @@
     </div>
   </div>
 
-  <!-- アクションバー（買い目登録のみ） -->
   <div class="action-bar">
     <button class="btn-action btn-vote" id="voteOpenBtn" onclick="openVoteModal()">📝 買い目登録</button>
   </div>
 
-  <!-- ステータスバー -->
   <div class="status-banner" id="statusBanner">
     <div id="raceInfoText">受付中（発走5分前まで）</div>
     <div id="raceResultDisplay"></div>
   </div>
 
-  <!-- メインタブ -->
   <div class="tabs">
     <div class="tab active" id="tabCurrent" onclick="switchMainTab('current')">📋 予想買い目</div>
     <div class="tab" id="tabHistory" onclick="switchMainTab('history')">📊 投票履歴・結果</div>
   </div>
 
-  <!-- タブ1: 予想買い目＆ランキング -->
   <div id="viewCurrent"></div>
-
-  <!-- タブ2: 投票履歴・結果マトリックス -->
   <div id="viewHistory" style="display:none;"></div>
 </div>
 
@@ -543,7 +581,7 @@
   </div>
 </div>
 
-<!-- ② 買い目登録モーダル -->
+<!-- ② 買い目登録モーダル（フォーメーション含む4タブ） -->
 <div class="modal-overlay" id="voteModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -559,6 +597,7 @@
       <button class="method-btn active" id="mNormal" onclick="setVoteMethod('normal')">通常</button>
       <button class="method-btn" id="mBox" onclick="setVoteMethod('box')">ボックス</button>
       <button class="method-btn" id="mNagashi" onclick="setVoteMethod('nagashi')">軸1頭流し</button>
+      <button class="method-btn" id="mFormation" onclick="setVoteMethod('formation')">フォーメーション</button>
     </div>
 
     <div id="voteSelectorArea"></div>
@@ -606,7 +645,7 @@
   </div>
 </div>
 
-<!-- ④ レース詳細モーダル（マトリックスのレース名クリック時） -->
+<!-- ④ レース詳細モーダル -->
 <div class="modal-overlay" id="raceDetailModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -619,7 +658,7 @@
   </div>
 </div>
 
-<!-- ⑤ パスワード入力モーダル（スマホ・LINEブラウザ対応） -->
+<!-- ⑤ パスワード入力モーダル -->
 <div class="modal-overlay" id="passwordModal">
   <div class="modal-box" style="max-width:360px;">
     <div class="modal-header">
@@ -634,7 +673,7 @@
   </div>
 </div>
 
-<!-- ⑥ 設定モーダル（締切切替・結果入力・共有URL・Firebase） -->
+<!-- ⑥ 設定モーダル -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -642,7 +681,6 @@
       <button class="modal-close" onclick="closeModal('settingsModal')">戻る</button>
     </div>
 
-    <!-- レース進行管理（締切・結果入力） -->
     <div class="settings-section">
       <div class="settings-section-title">🏇 対象レース管理：<span id="settingsRaceName"></span></div>
       <div id="settingsDeadlineNote" style="font-size:0.78rem; color:var(--sub); margin-bottom:6px;"></div>
@@ -650,18 +688,16 @@
       <button class="btn-full btn-info" onclick="openResultFromSettings()">🏁 結果入力を開く</button>
     </div>
 
-    <!-- プレイヤー専用URL -->
     <div class="settings-section">
       <div class="settings-section-title">🔗 プレイヤー専用URL一覧</div>
       <div id="settingsPlayerUrls" style="font-size:0.8rem;"></div>
     </div>
 
-    <!-- Firebase設定 -->
     <div style="margin-bottom:12px;">
       <label style="font-size:0.85rem; font-weight:bold; display:block; margin-bottom:4px;">
         Firebase Realtime Database URL
       </label>
-      <input type="text" id="firebaseUrlInput" placeholder="https://firebaseio.com">
+      <input type="text" id="firebaseUrlInput" placeholder="Firebase URL">
       <div style="font-size:0.75rem; color:var(--sub); margin-top:4px;">
         ※初期設定済みのURLが組み込まれています。
       </div>
@@ -674,11 +710,10 @@
 </div>
 <script>
 // ==================== 定数・マスターデータ ====================
-const DEFAULT_FIREBASE_URL = "https://keiba-g1-battle-default-rtdb.firebaseio.com/";
+const DEFAULT_FIREBASE_URL = "https://keiba-g1-battle-default-rtdb." + "firebaseio.com";
 const SETTINGS_PASSWORD = "0414";
-const AUTO_CLOSE_MINUTES = 5; // 発走何分前に自動締切にするか
+const AUTO_CLOSE_MINUTES = 5;
 
-// レース倍率：ダービー=1倍、宝塚記念=2倍、ジャパンC=2倍、有馬記念=3倍、その他=1倍
 const RACES = [
   { id: "feb", name: "フェブラリーS", date: "2/22", time: "15:40", mult: 1 },
   { id: "takamatsunomiya", name: "高松宮記念", date: "3/29", time: "15:40", mult: 1 },
@@ -708,7 +743,6 @@ const RACES = [
   { id: "arima", name: "有馬記念", date: "12/27", time: "15:40", mult: 3 }
 ];
 
-// 基礎点：枠連=1, 馬連=2, 馬単=4, 3連複=6, 3連単=8
 const BET_TYPES = {
   wakuren:    { name: "枠連",   base: 1, count: 2, ordered: false, maxNum: 8 },
   umaren:     { name: "馬連",   base: 2, count: 2, ordered: false, maxNum: 18 },
@@ -717,7 +751,6 @@ const BET_TYPES = {
   sanrentan:  { name: "3連単",  base: 8, count: 3, ordered: true,  maxNum: 18 }
 };
 
-// ==================== アプリ状態 ====================
 let appState = {
   players: [],
   races: {}
@@ -729,13 +762,12 @@ let firebaseUrl = localStorage.getItem("keiba_firebase_url") || DEFAULT_FIREBASE
 let currentTab = "current";
 let isUrlLockedPlayer = false;
 
-// 投票モーダル用一時変数
 let voteMethod = "normal";
 let draftBets = [];
 let selectedNums = [];
 let axisNum = null;
+let formCols = [[], [], []];
 
-// ==================== 発走5分前の自動締切判定 ====================
 function getRaceDeadlineDate(raceMeta) {
   if (!raceMeta) return null;
   const year = new Date().getFullYear();
@@ -753,12 +785,10 @@ function formatDeadlineTimeStr(raceMeta) {
   return `${h}:${m}`;
 }
 
-// lockMode: "auto"（未設定時・発走5分前で自動締切）, "locked"（手動で強制締切）, "open"（手動で強制受付中）
 function isRaceEffectivelyLocked(raceId) {
   const rData = getRaceData(raceId);
   if (rData.lockMode === "locked") return true;
   if (rData.lockMode === "open") return false;
-  // 旧データの locked: true も尊重
   if (rData.locked === true && !rData.lockMode) return true;
 
   const raceMeta = RACES.find(r => r.id === raceId);
@@ -769,7 +799,6 @@ function isRaceEffectivelyLocked(raceId) {
   return false;
 }
 
-// ==================== 専用URL判定ロジック ====================
 function getUrlPlayerParam() {
   const params = new URLSearchParams(window.location.search);
   return (params.get("player") || params.get("p") || "").trim();
@@ -828,7 +857,6 @@ async function copyPlayerUrl(indexZeroBased, playerName) {
   }
 }
 
-// ==================== 初期化 ====================
 window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("yearText").textContent = new Date().getFullYear();
   initRaceSelect();
@@ -846,7 +874,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     openPlayerModal();
   }
 
-  // 15秒ごとに同期＆締切時刻チェック
   setInterval(() => {
     renderAll();
     if (firebaseUrl && !document.querySelector(".modal-overlay.open:not(#playerModal)")) {
@@ -855,7 +882,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   }, 15000);
 });
 
-// ==================== 週次自動絞り込み（月曜0:00切替） ====================
 function getWeekMonday(dateObj) {
   const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
   const day = d.getDay();
@@ -926,7 +952,6 @@ function getRaceData(raceId) {
   return appState.races[raceId];
 }
 
-// ==================== データ保存・Firebase同期 ====================
 function loadLocalData() {
   const saved = localStorage.getItem("keiba_app_state");
   if (saved) {
@@ -1025,7 +1050,6 @@ function resetAllData() {
   });
 }
 
-// ==================== プレイヤー管理 ====================
 function openPlayerModal() {
   if (isUrlLockedPlayer) return;
   renderPlayerModalList();
@@ -1197,1230 +1221,6 @@ function checkBetHit(betType, betStr, result) {
   return false;
 }
 
-// 1的中あたりの獲得予定ポイント（少点数ボーナスなし：基礎点 × レース倍率）
-function calcExpectedHitPoints(raceId, vote) {
-  if (!vote || !vote.bets || vote.bets.length === 0) return 0;
-  const raceMeta = RACES.find(r => r.id === raceId);
-  const bt = BET_TYPES[vote.betType];
-  const raceMult = raceMeta ? raceMeta.mult : 1;
-  return truncate2(bt.base * raceMult);
-}
-
-function calcRacePlayerPoints(raceId, playerId) {
-  const rData = getRaceData(raceId);
-  if (rData.manualPoints && rData.manualPoints[playerId] !== undefined) {
-    const pt = Number(rData.manualPoints[playerId]);
-    return { points: pt, hits: pt > 0 ? 1 : 0 };
-  }
-
-  const vote = rData.votes[playerId];
-  if (!vote || !vote.bets || vote.bets.length === 0 || !rData.result) {
-    return { points: 0, hits: 0 };
-  }
-
-  let hits = 0;
-  vote.bets.forEach(b => {
-    if (checkBetHit(vote.betType, b, rData.result)) hits++;
-  });
-
-  if (hits === 0) return { points: 0, hits: 0 };
-
-  const unitPt = calcExpectedHitPoints(raceId, vote);
-  return { points: truncate2(unitPt * hits), hits };
-}
-
-function calcAnnualTotal(playerId) {
-  let sum = 0;
-  RACES.forEach(r => {
-    sum += calcRacePlayerPoints(r.id, playerId).points;
-  });
-  return truncate2(sum);
-}
-
-// ==================== 投票モーダルロジック ====================
-function openVoteModal() {
-  if (!currentPlayerId) {
-    alert("先にプレイヤーを選択してください。");
-    return openPlayerModal();
-  }
-  if (isRaceEffectivelyLocked(currentRaceId)) {
-    return alert("このレースは締切済（発走5分前経過または手動締切）のため登録・変更できません。");
-  }
-
-  const rData = getRaceData(currentRaceId);
-  const raceMeta = RACES.find(r => r.id === currentRaceId);
-  const btKey = document.getElementById("betTypeSelect").value;
-  const bt = BET_TYPES[btKey];
-
-  document.getElementById("voteModalTitle").textContent = `📝 ${raceMeta.name}（${bt.name}）`;
-
-  const existing = rData.votes[currentPlayerId];
-  if (existing && existing.betType === btKey) {
-    draftBets = [...existing.bets];
-  } else {
-    draftBets = [];
-  }
-
-  setVoteMethod("normal");
-  document.getElementById("voteModal").classList.add("open");
-}
-
-function setVoteMethod(method) {
-  voteMethod = method;
-  selectedNums = [];
-  axisNum = null;
-
-  document.getElementById("mNormal").classList.toggle("active", method === "normal");
-  document.getElementById("mBox").classList.toggle("active", method === "box");
-  document.getElementById("mNagashi").classList.toggle("active", method === "nagashi");
-
-  renderVoteSelector();
-  renderDraftBets();
-}
-
-function renderVoteSelector() {
-  const btKey = document.getElementById("betTypeSelect").value;
-  const bt = BET_TYPES[btKey];
-  const area = document.getElementById("voteSelectorArea");
-
-  let guide = "";
-  if (voteMethod === "normal") {
-    guide = `${bt.count}つ選択して「1点追加」を押してください。`;
-  } else if (voteMethod === "box") {
-    guide = `ボックス対象を選択してください（6点を超えた場合は後で削れます）。`;
-  } else if (voteMethod === "nagashi") {
-    guide = `1つ目が【軸】（赤）、2つ目以降が【相手】（橙）になります。`;
-  }
-
-  let gridHtml = `<div style="font-size:0.82rem; font-weight:bold; margin-bottom:4px;">${guide}</div><div class="num-grid">`;
-  for (let i = 1; i <= bt.maxNum; i++) {
-    let cls = "num-btn";
-    if (btKey === "wakuren") cls += ` waku-${i}`;
-    if (voteMethod === "nagashi" && axisNum === i) cls += " axis";
-    else if (selectedNums.includes(i)) cls += " selected";
-
-    gridHtml += `<button type="button" class="${cls}" onclick="onSelectNum(${i})">${i}</button>`;
-  }
-  gridHtml += `</div>`;
-
-  if (voteMethod === "normal") {
-    gridHtml += `<button type="button" class="btn-full btn-primary" onclick="addNormalBet()">＋ この組み合わせを追加</button>`;
-  } else {
-    gridHtml += `<button type="button" class="btn-full btn-primary" onclick="generateCombinationBets()">＋ 組み合わせを展開して追加</button>`;
-  }
-
-  area.innerHTML = gridHtml;
-}
-
-function onSelectNum(num) {
-  const btKey = document.getElementById("betTypeSelect").value;
-  const bt = BET_TYPES[btKey];
-
-  if (voteMethod === "nagashi") {
-    if (axisNum === num) {
-      axisNum = null;
-      selectedNums = [];
-    } else if (axisNum === null) {
-      axisNum = num;
-    } else {
-      if (selectedNums.includes(num)) {
-        selectedNums = selectedNums.filter(n => n !== num);
-      } else {
-        selectedNums.push(num);
-      }
-    }
-  } else if (voteMethod === "normal") {
-    if (selectedNums.includes(num)) {
-      selectedNums = selectedNums.filter(n => n !== num);
-    } else {
-      if (selectedNums.length >= bt.count) selectedNums.shift();
-      selectedNums.push(num);
-    }
-  } else if (voteMethod === "box") {
-    if (selectedNums.includes(num)) {
-      selectedNums = selectedNums.filter(n => n !== num);
-    } else {
-      selectedNums.push(num);
-    }
-  }
-  renderVoteSelector();
-}
-
-function formatBetStr(nums, ordered) {
-  const arr = ordered ? [...nums] : [...nums].sort((a, b) => a - b);
-  return arr.join("-");
-}
-
-function addBetToDraft(betStr) {
-  if (draftBets.includes(betStr)) return;
-  draftBets.push(betStr);
-}
-
-function addNormalBet() {
-  const bt = BET_TYPES[document.getElementById("betTypeSelect").value];
-  if (selectedNums.length !== bt.count) {
-    return alert(`${bt.count}つ選択してください。`);
-  }
-
-  const str = formatBetStr(selectedNums, bt.ordered);
-  if (draftBets.includes(str)) return alert("すでに同じ買い目が追加されています。");
-
-  draftBets.push(str);
-  selectedNums = [];
-  renderVoteSelector();
-  renderDraftBets();
-}
-
-function generateCombinationBets() {
-  const btKey = document.getElementById("betTypeSelect").value;
-  const bt = BET_TYPES[btKey];
-  let generated = [];
-
-  if (voteMethod === "box") {
-    if (selectedNums.length < bt.count) return alert(`${bt.count}つ以上選択してください。`);
-    const nums = [...selectedNums].sort((a, b) => a - b);
-    if (bt.count === 2) {
-      for (let i = 0; i < nums.length; i++) {
-        for (let j = 0; j < nums.length; j++) {
-          if (i === j) continue;
-          if (!bt.ordered && i > j) continue;
-          generated.push(`${nums[i]}-${nums[j]}`);
-        }
-      }
-    } else if (bt.count === 3) {
-      for (let i = 0; i < nums.length; i++) {
-        for (let j = 0; j < nums.length; j++) {
-          for (let k = 0; k < nums.length; k++) {
-            if (i === j || j === k || i === k) continue;
-            if (!bt.ordered && !(i < j && j < k)) continue;
-            generated.push(`${nums[i]}-${nums[j]}-${nums[k]}`);
-          }
-        }
-      }
-    }
-  } else if (voteMethod === "nagashi") {
-    if (axisNum === null) return alert("軸を1つ選択してください。");
-    const opps = [...selectedNums].sort((a, b) => a - b);
-    if (bt.count === 2) {
-      if (opps.length < 1) return alert("相手を1つ以上選択してください。");
-      opps.forEach(o => {
-        generated.push(formatBetStr([axisNum, o], bt.ordered));
-      });
-    } else if (bt.count === 3) {
-      if (opps.length < 2) return alert("相手を2つ以上選択してください。");
-      for (let i = 0; i < opps.length; i++) {
-        for (let j = 0; j < opps.length; j++) {
-          if (i === j) continue;
-          if (!bt.ordered && i > j) continue;
-          generated.push(formatBetStr([axisNum, opps[i], opps[j]], bt.ordered));
-        }
-      }
-    }
-  }
-
-  generated.forEach(b => addBetToDraft(b));
-  selectedNums = [];
-  axisNum = null;
-  renderVoteSelector();
-  renderDraftBets();
-}
-
-function removeDraftBet(idx) {
-  draftBets.splice(idx, 1);
-  renderDraftBets();
-}
-
-function clearDraftBets() {
-  draftBets = [];
-  renderDraftBets();
-}
-
-function renderDraftBets() {
-  const countEl = document.getElementById("draftCount");
-  countEl.textContent = draftBets.length;
-  countEl.style.color = draftBets.length > 6 ? "var(--danger)" : "inherit";
-
-  const list = document.getElementById("draftBetList");
-  if (draftBets.length === 0) {
-    list.innerHTML = `<span style="color:var(--sub); font-size:0.82rem;">買い目はまだありません</span>`;
-    return;
-  }
-  list.innerHTML = draftBets.map((b, i) => `
-    <div class="bet-chip">
-      <span>${b}</span>
-      <span class="bet-del" onclick="removeDraftBet(${i})">×</span>
-    </div>
-  `).join("");
-}
-
-async function saveVotesAndClose() {
-  if (isRaceEffectivelyLocked(currentRaceId)) {
-    return alert("締切時刻を過ぎたため投票を保存できません。");
-  }
-  if (draftBets.length > 6) {
-    return alert(`買い目は最大6点までです（現在 ${draftBets.length} 点）。\n不要な買い目の「×」を押して6点以下に減らしてください。`);
-  }
-
-  const rData = getRaceData(currentRaceId);
-  const btKey = document.getElementById("betTypeSelect").value;
-
-  if (draftBets.length === 0) {
-    delete rData.votes[currentPlayerId];
-  } else {
-    rData.votes[currentPlayerId] = {
-      betType: btKey,
-      bets: [...draftBets]
-    };
-  }
-
-  await saveAppState();
-  closeModal("voteModal");
-  renderAll();
-}
-
-async function deleteSingleSavedBet(playerId, betIdx) {
-  if (isRaceEffectivelyLocked(currentRaceId)) return alert("締切済のため削除できません。");
-  const rData = getRaceData(currentRaceId);
-  const vote = rData.votes[playerId];
-  if (!vote) return;
-  vote.bets.splice(betIdx, 1);
-  if (vote.bets.length === 0) delete rData.votes[playerId];
-  await saveAppState();
-  renderAll();
-}
-
-// ==================== 結果入力モーダル ====================
-function openResultModal() {
-  const raceMeta = RACES.find(r => r.id === currentRaceId);
-  const rData = getRaceData(currentRaceId);
-  document.getElementById("resultModalTitle").textContent = `🏁 ${raceMeta.name} 結果入力`;
-
-  if (rData.result) {
-    document.getElementById("res1").value = rData.result.first;
-    document.getElementById("res2").value = rData.result.second;
-    document.getElementById("res3").value = rData.result.third;
-    document.getElementById("resHorses").value = rData.result.totalHorses || 18;
-  } else {
-    document.getElementById("res1").value = "";
-    document.getElementById("res2").value = "";
-    document.getElementById("res3").value = "";
-    document.getElementById("resHorses").value = 18;
-  }
-  document.getElementById("resultModal").classList.add("open");
-}
-
-async function saveRaceResult() {
-  const f = parseInt(document.getElementById("res1").value, 10);
-  const s = parseInt(document.getElementById("res2").value, 10);
-  const t = parseInt(document.getElementById("res3").value, 10);
-  const h = parseInt(document.getElementById("resHorses").value, 10) || 18;
-
-  if (!f || !s || !t || f < 1 || s < 1 || t < 1 || f > h || s > h || t > h) {
-    return alert("1着〜3着の馬番を正しく入力してください。");
-  }
-  if (new Set([f, s, t]).size !== 3) {
-    return alert("1着〜3着に同じ馬番は指定できません。");
-  }
-
-  const rData = getRaceData(currentRaceId);
-  rData.result = { first: f, second: s, third: t, totalHorses: h };
-  if (rData.manualPoints) delete rData.manualPoints;
-  rData.locked = true;
-  rData.lockMode = "locked";
-
-  await saveAppState();
-  closeModal("resultModal");
-  renderAll();
-}
-
-async function clearRaceResult() {
-  if (!confirm("このレースの結果をクリアしますか？")) return;
-  const rData = getRaceData(currentRaceId);
-  rData.result = null;
-  if (rData.manualPoints) delete rData.manualPoints;
-  await saveAppState();
-  closeModal("resultModal");
-  renderAll();
-}
-
-// ==================== 画面描画 ====================
-function switchMainTab(tab) {
-  currentTab = tab;
-  document.getElementById("tabCurrent").classList.toggle("active", tab === "current");
-  document.getElementById("tabHistory").classList.toggle("active", tab === "history");
-  document.getElementById("viewCurrent").style.display = tab === "current" ? "block" : "none";
-  document.getElementById("viewHistory").style.display = tab === "history" ? "block" : "none";
-  renderAll();
-}
-
-function renderAll() {
-  const me = appState.players.find(p => p.id === currentPlayerId);
-  const nameStr = me ? me.name : "未選択";
-  document.getElementById("headerPlayerName").textContent = nameStr;
-
-  const badgeEl = document.getElementById("currentPlayerBadge");
-  const switchBtn = document.getElementById("playerSwitchBtn");
-  if (isUrlLockedPlayer && me) {
-    badgeEl.innerHTML = `<span>${escapeHtml(nameStr)}</span><span style="font-size:0.72rem; background:#c8e6c9; padding:2px 6px; border-radius:4px;">🔒専用URL固定</span>`;
-    switchBtn.style.display = "none";
-  } else {
-    badgeEl.textContent = nameStr;
-    switchBtn.style.display = "inline-block";
-  }
-
-  const rData = getRaceData(currentRaceId);
-  const raceMeta = RACES.find(r => r.id === currentRaceId);
-  const isLocked = isRaceEffectivelyLocked(currentRaceId);
-  const dlStr = formatDeadlineTimeStr(raceMeta);
-
-  const settingsRaceEl = document.getElementById("settingsRaceName");
-  if (settingsRaceEl && raceMeta) {
-    settingsRaceEl.textContent = raceMeta.name;
-  }
-  const settingsDlEl = document.getElementById("settingsDeadlineNote");
-  if (settingsDlEl && raceMeta) {
-    settingsDlEl.textContent = `発走 ${raceMeta.date} ${raceMeta.time} ／ 自動締切 ${dlStr}（発走${AUTO_CLOSE_MINUTES}分前）`;
-  }
-
-  const voteBtn = document.getElementById("voteOpenBtn");
-  const lockBtn = document.getElementById("lockToggleBtn");
-  const banner = document.getElementById("statusBanner");
-  const infoText = document.getElementById("raceInfoText");
-  const resDisp = document.getElementById("raceResultDisplay");
-
-  if (isLocked) {
-    voteBtn.disabled = true;
-    voteBtn.textContent = "🔒 投票締切済";
-    lockBtn.textContent = "🔒 締切解除する（受付再開）";
-    lockBtn.classList.add("closed");
-    banner.classList.add("closed");
-    infoText.textContent = `🔒 投票締切済（締切 ${dlStr}／全員の買い目公開中）`;
-  } else {
-    voteBtn.disabled = false;
-    voteBtn.textContent = "📝 買い目登録";
-    lockBtn.textContent = "🔓 今すぐ締切にする";
-    lockBtn.classList.remove("closed");
-    banner.classList.remove("closed");
-    infoText.textContent = `🟢 受付中（締切 ${dlStr}・発走${AUTO_CLOSE_MINUTES}分前）`;
-  }
-
-  if (rData.result) {
-    const { first, second, third, totalHorses } = rData.result;
-    const w1 = horseToWaku(first, totalHorses);
-    const w2 = horseToWaku(second, totalHorses);
-    resDisp.innerHTML = `<span class="race-result-pill">結果: ${first}-${second}-${third} (枠${w1}-${w2})</span>`;
-  } else if (rData.manualPoints) {
-    resDisp.innerHTML = `<span class="race-result-pill">過去点数反映済</span>`;
-  } else {
-    resDisp.innerHTML = "";
-  }
-
-  if (currentTab === "current") {
-    renderCurrentView();
-  } else {
-    renderHistoryView();
-  }
-}
-
-// タブ1：予想買い目（的中時予定ポイント表示付き）
-function renderCurrentView() {
-  const container = document.getElementById("viewCurrent");
-  if (appState.players.length === 0) {
-    container.innerHTML = `<div class="player-card"><p style="text-align:center; color:var(--sub);">「切替・登録」からプレイヤーを登録してください。</p></div>`;
-    return;
-  }
-
-  const rData = getRaceData(currentRaceId);
-  const isLocked = isRaceEffectivelyLocked(currentRaceId);
-
-  const rankedPlayers = appState.players.map(p => {
-    const annual = calcAnnualTotal(p.id);
-    const raceRes = calcRacePlayerPoints(currentRaceId, p.id);
-    return { ...p, annual, racePoints: raceRes.points, hits: raceRes.hits };
-  }).sort((a, b) => b.annual - a.annual);
-
-  let currentRank = 1;
-  container.innerHTML = rankedPlayers.map((p, idx) => {
-    if (idx > 0 && p.annual < rankedPlayers[idx - 1].annual) {
-      currentRank = idx + 1;
-    }
-    const isMe = p.id === currentPlayerId;
-    const vote = rData.votes[p.id];
-    const hasManual = rData.manualPoints && rData.manualPoints[p.id] !== undefined;
-    const btName = vote ? BET_TYPES[vote.betType].name : (hasManual ? "過去反映" : "未投票");
-    const betCount = vote ? vote.bets.length : 0;
-    const expectedPt = calcExpectedHitPoints(currentRaceId, vote);
-
-    let betsHtml = "";
-    if ((!vote || betCount === 0) && hasManual) {
-      betsHtml = `<div class="hidden-msg">過去レース結果（獲得点数のみ登録済）</div>`;
-    } else if (!vote || betCount === 0) {
-      betsHtml = `<div class="hidden-msg">まだ投票がありません</div>`;
-    } else if (!isLocked && !isMe) {
-      betsHtml = `<div class="hidden-msg">🙈 締切前のため非表示（投票済: ${betCount}点 / 的中時 ${expectedPt}pt）</div>`;
-    } else {
-      betsHtml = `<div class="bet-list">` + vote.bets.map((b, bIdx) => {
-        const isHit = rData.result && checkBetHit(vote.betType, b, rData.result);
-        const delBtn = (isMe && !isLocked) ? `<span class="bet-del" onclick="deleteSingleSavedBet('${p.id}', ${bIdx})">×</span>` : "";
-        return `<div class="bet-chip ${isHit ? 'hit' : ''}">${isHit ? '🎯 ' : ''}${b}${delBtn}</div>`;
-      }).join("") + `</div>`;
-    }
-
-    return `
-      <div class="player-card rank-${currentRank}">
-        <div class="pc-header">
-          <div class="pc-rank-name">${currentRank}位：${escapeHtml(p.name)} ${isMe ? '<span style="font-size:0.75rem; color:var(--primary);">(自分)</span>' : ''}</div>
-          <div class="pc-total-pt"><span>年間累計 </span>${p.annual} pt</div>
-        </div>
-        <div class="pc-stats-grid">
-          <div>
-            <div class="stat-item-label">今回獲得</div>
-            <div class="stat-item-val highlight">${p.racePoints} pt</div>
-          </div>
-          <div>
-            <div class="stat-item-label">的中時予定</div>
-            <div class="stat-item-val expected">${betCount > 0 ? expectedPt + ' pt' : '-'}</div>
-          </div>
-          <div>
-            <div class="stat-item-label">予想形式</div>
-            <div class="stat-item-val">${btName}</div>
-          </div>
-          <div>
-            <div class="stat-item-label">購入点数</div>
-            <div class="stat-item-val">${betCount} 点</div>
-          </div>
-        </div>
-        ${betsHtml}
-      </div>
-    `;
-  }).join("");
-}
-
-// タブ2：投票履歴・結果マトリックス（全G1 × プレイヤー）
-function renderHistoryView() {
-  const container = document.getElementById("viewHistory");
-  if (appState.players.length === 0) {
-    container.innerHTML = `<div class="matrix-wrap"><p style="text-align:center; color:var(--sub);">プレイヤーが登録されていません。</p></div>`;
-    return;
-  }
-
-  const thPlayers = appState.players.map(p => `<th>${escapeHtml(p.name)}</th>`).join("");
-
-  const bodyRows = RACES.map(r => {
-    const rd = getRaceData(r.id);
-    const multBadge = r.mult > 1 ? ` <span style="font-size:0.72rem; color:var(--accent);">★${r.mult}</span>` : "";
-    const statusMark = (rd.result || rd.manualPoints) ? "🏁" : (Object.keys(rd.votes).length > 0 ? "📝" : "");
-    const [m, d] = r.date.split("/");
-    const scheduleStr = `${m}月${d}日 ${r.time}発走`;
-
-    const playerCells = appState.players.map(p => {
-      const vote = rd.votes[p.id];
-      const hasManual = rd.manualPoints && rd.manualPoints[p.id] !== undefined;
-      if (!hasManual && (!vote || !vote.bets || vote.bets.length === 0)) {
-        return `<td class="cell-miss">-</td>`;
-      }
-      if (!rd.result && !hasManual) {
-        return `<td style="font-size:0.78rem; color:var(--info);">投票済</td>`;
-      }
-      const { points, hits } = calcRacePlayerPoints(r.id, p.id);
-      if (hits > 0) {
-        return `<td class="cell-hit">🎯 ${points}pt</td>`;
-      } else {
-        return `<td class="cell-miss">0pt</td>`;
-      }
-    }).join("");
-
-    return `
-      <tr>
-        <td class="race-col">
-          <button type="button" class="race-link" onclick="openRaceDetailModal('${r.id}')">
-            ${statusMark} ${r.name}${multBadge}
-          </button>
-          <div style="font-size:0.72rem; color:var(--sub); font-weight:normal; margin-top:2px;">
-            ${scheduleStr}
-          </div>
-        </td>
-        ${playerCells}
-      </tr>
-    `;
-  }).join("");
-
-  const totalCells = appState.players.map(p => `<td>${calcAnnualTotal(p.id)} pt</td>`).join("");
-
-  container.innerHTML = `
-    <div class="matrix-wrap">
-      <div class="matrix-note">※レース名をクリックすると、各プレイヤーの買い目詳細を表示します。</div>
-      <table class="matrix-table">
-        <thead>
-          <tr>
-            <th style="text-align:left;">G1レース名 / 発走</th>
-            ${thPlayers}
-          </tr>
-        </thead>
-        <tbody>
-          ${bodyRows}
-        </tbody>
-        <tfoot>
-          <tr class="matrix-total-row">
-            <td style="text-align:left;">年間累計</td>
-            ${totalCells}
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  `;
-}
-
-// レース詳細モーダル（マトリックスのレース名クリック時）
-function openRaceDetailModal(raceId) {
-  const raceMeta = RACES.find(r => r.id === raceId);
-  const rd = getRaceData(raceId);
-  const isLocked = isRaceEffectivelyLocked(raceId);
-
-  document.getElementById("raceDetailTitle").textContent = `📊 ${raceMeta.name} 買い目詳細`;
-
-  if (rd.result) {
-    const { first, second, third, totalHorses } = rd.result;
-    const w1 = horseToWaku(first, totalHorses);
-    const w2 = horseToWaku(second, totalHorses);
-    document.getElementById("raceDetailSub").textContent = `確定結果：1着 ${first}番 / 2着 ${second}番 / 3着 ${third}番（枠連 ${w1}-${w2}）`;
-  } else if (rd.manualPoints) {
-    document.getElementById("raceDetailSub").textContent = "ステータス：過去レース結果（獲得点数のみ登録済）";
-  } else {
-    document.getElementById("raceDetailSub").textContent = isLocked ? "ステータス：締切済・結果未入力" : "ステータス：受付中（締切前は他プレイヤー非表示）";
-  }
-
-  const bodyHtml = appState.players.map(p => {
-    const isMe = p.id === currentPlayerId;
-    const vote = rd.votes[p.id];
-    const hasManual = rd.manualPoints && rd.manualPoints[p.id] !== undefined;
-    const { points } = calcRacePlayerPoints(raceId, p.id);
-
-    if (hasManual && (!vote || !vote.bets || vote.bets.length === 0)) {
-      return `
-        <div class="detail-player-block">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${escapeHtml(p.name)}</strong>
-            <span style="font-weight:bold; color:${points > 0 ? 'var(--accent)' : 'var(--primary)'};">獲得: ${points} pt</span>
-          </div>
-          <div style="font-size:0.82rem; color:var(--sub); margin-top:4px;">過去レース結果（獲得点数のみ登録）</div>
-        </div>
-      `;
-    }
-
-    if (!vote || !vote.bets || vote.bets.length === 0) {
-      return `
-        <div class="detail-player-block">
-          <div style="font-weight:bold;">${escapeHtml(p.name)}</div>
-          <div style="font-size:0.84rem; color:var(--sub); margin-top:4px;">未投票</div>
-        </div>
-      `;
-    }
-
-    const btName = BET_TYPES[vote.betType].name;
-    const expectedPt = calcExpectedHitPoints(raceId, vote);
-    const canShow = isLocked || rd.result || isMe;
-
-    let betsView = "";
-    if (!canShow) {
-      betsView = `<div style="font-size:0.84rem; color:var(--sub); margin-top:4px;">🙈 締切前のため買い目非表示（${vote.bets.length}点）</div>`;
-    } else {
-      betsView = `<div class="bet-list" style="margin-top:6px;">` + vote.bets.map(b => {
-        const isHit = rd.result && checkBetHit(vote.betType, b, rd.result);
-        return `<div class="bet-chip ${isHit ? 'hit' : ''}">${isHit ? '🎯 ' : ''}${b}</div>`;
-      }).join("") + `</div>`;
-    }
-
-    return `
-      <div class="detail-player-block">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong>${escapeHtml(p.name)}</strong>
-          <span style="font-weight:bold; color:${points > 0 ? 'var(--accent)' : 'var(--primary)'};">
-            ${rd.result ? `獲得: ${points} pt` : `的中時: ${expectedPt} pt`}
-          </span>
-        </div>
-        <div style="font-size:0.8rem; color:var(--sub); margin-top:2px;">
-          形式: ${btName} ／ 購入点数: ${vote.bets.length}点
-        </div>
-        ${betsView}
-      </div>
-    `;
-  }).join("");
-
-  document.getElementById("raceDetailBody").innerHTML = bodyHtml;
-  document.getElementById("raceDetailModal").classList.add("open");
-}
-
-// ==================== ユーティリティ ====================
-function openPasswordModal() {
-  const input = document.getElementById("settingsPasswordInput");
-  input.value = "";
-  document.getElementById("passwordModal").classList.add("open");
-  setTimeout(() => input.focus(), 100);
-}
-
-function verifySettingsPassword() {
-  const val = document.getElementById("settingsPasswordInput").value.trim();
-  if (val !== SETTINGS_PASSWORD) {
-    alert("パスワードが違います。");
-    return;
-  }
-  closeModal("passwordModal");
-  openSettingsModal();
-}
-
-function openSettingsModal() {
-  document.getElementById("firebaseUrlInput").value = firebaseUrl;
-  renderAll();
-
-  const urlsContainer = document.getElementById("settingsPlayerUrls");
-  if (appState.players.length === 0) {
-    urlsContainer.innerHTML = `<span style="color:var(--sub);">プレイヤー未登録です。</span>`;
-  } else {
-    urlsContainer.innerHTML = appState.players.map((p, idx) => `
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #e0e0e0;">
-        <span><strong>${idx + 1}. ${escapeHtml(p.name)}</strong> (<code>?player=${idx + 1}</code>)</span>
-        <button class="btn-small btn-info" onclick="copyPlayerUrl(${idx}, '${escapeHtml(p.name)}')">URLコピー</button>
-      </div>
-    `).join("");
-  }
-  document.getElementById("settingsModal").classList.add("open");
-}
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-}
-</script>
-</body>
-</html>
-<script>
-// ==================== 定数・マスターデータ ====================
-const DEFAULT_FIREBASE_URL = "https://keiba-g1-battle-default-rtdb.firebaseio.com/";
-const SETTINGS_PASSWORD = "0414";
-const AUTO_CLOSE_MINUTES = 5; // 発走何分前に自動締切にするか
-
-// レース倍率：ダービー=1倍、宝塚記念=2倍、ジャパンC=2倍、有馬記念=3倍、その他=1倍
-const RACES = [
-  { id: "feb", name: "フェブラリーS", date: "2/22", time: "15:40", mult: 1 },
-  { id: "takamatsunomiya", name: "高松宮記念", date: "3/29", time: "15:40", mult: 1 },
-  { id: "osaka", name: "大阪杯", date: "4/5", time: "15:40", mult: 1 },
-  { id: "okasho", name: "桜花賞", date: "4/12", time: "15:40", mult: 1 },
-  { id: "nakayama_gj", name: "中山グランドジャンプ(J・G1)", date: "4/18", time: "15:40", mult: 1 },
-  { id: "satsuki", name: "皐月賞", date: "4/19", time: "15:40", mult: 1 },
-  { id: "tennosho_haru", name: "天皇賞(春)", date: "5/3", time: "15:40", mult: 1 },
-  { id: "nhk", name: "NHKマイルC", date: "5/10", time: "15:40", mult: 1 },
-  { id: "victoria", name: "ヴィクトリアマイル", date: "5/17", time: "15:40", mult: 1 },
-  { id: "oaks", name: "オークス", date: "5/24", time: "15:40", mult: 1 },
-  { id: "derby", name: "日本ダービー", date: "5/31", time: "15:40", mult: 1 },
-  { id: "yasuda", name: "安田記念", date: "6/7", time: "15:40", mult: 1 },
-  { id: "takarazuka", name: "宝塚記念", date: "6/14", time: "15:40", mult: 2 },
-  { id: "sprinters", name: "スプリンターズS", date: "9/27", time: "15:40", mult: 1 },
-  { id: "shuka", name: "秋華賞", date: "10/18", time: "15:40", mult: 1 },
-  { id: "kikka", name: "菊花賞", date: "10/25", time: "15:40", mult: 1 },
-  { id: "tennosho_aki", name: "天皇賞(秋)", date: "11/1", time: "15:40", mult: 1 },
-  { id: "elizabeth", name: "エリザベス女王杯", date: "11/15", time: "15:40", mult: 1 },
-  { id: "mile_cs", name: "マイルCS", date: "11/22", time: "15:40", mult: 1 },
-  { id: "japan_cup", name: "ジャパンC", date: "11/29", time: "15:40", mult: 2 },
-  { id: "champions", name: "チャンピオンズC", date: "12/6", time: "15:30", mult: 1 },
-  { id: "hanshin_jf", name: "阪神JF", date: "12/13", time: "15:40", mult: 1 },
-  { id: "asahi_fs", name: "朝日杯FS", date: "12/20", time: "15:40", mult: 1 },
-  { id: "nakayama_daishogai", name: "中山大障害(J・G1)", date: "12/26", time: "15:00", mult: 1 },
-  { id: "hopeful", name: "ホープフルS", date: "12/26", time: "15:45", mult: 1 },
-  { id: "arima", name: "有馬記念", date: "12/27", time: "15:40", mult: 3 }
-];
-
-// 基礎点：枠連=1, 馬連=2, 馬単=4, 3連複=6, 3連単=8
-const BET_TYPES = {
-  wakuren:    { name: "枠連",   base: 1, count: 2, ordered: false, maxNum: 8 },
-  umaren:     { name: "馬連",   base: 2, count: 2, ordered: false, maxNum: 18 },
-  umatan:     { name: "馬単",   base: 4, count: 2, ordered: true,  maxNum: 18 },
-  sanrenpuku: { name: "3連複",  base: 6, count: 3, ordered: false, maxNum: 18 },
-  sanrentan:  { name: "3連単",  base: 8, count: 3, ordered: true,  maxNum: 18 }
-};
-
-// ==================== アプリ状態 ====================
-let appState = {
-  players: [],
-  races: {}
-};
-
-let currentPlayerId = localStorage.getItem("keiba_current_player") || "";
-let currentRaceId = localStorage.getItem("keiba_current_race") || "";
-let firebaseUrl = localStorage.getItem("keiba_firebase_url") || DEFAULT_FIREBASE_URL;
-let currentTab = "current";
-let isUrlLockedPlayer = false;
-
-// 投票モーダル用一時変数
-let voteMethod = "normal";
-let draftBets = [];
-let selectedNums = [];
-let axisNum = null;
-let formCols = [[], [], []]; // フォーメーション列ごとの選択番号（1頭目・2頭目・3頭目）
-
-// ==================== 発走5分前の自動締切判定 ====================
-function getRaceDeadlineDate(raceMeta) {
-  if (!raceMeta) return null;
-  const year = new Date().getFullYear();
-  const [m, d] = raceMeta.date.split("/").map(Number);
-  const [hh, mm] = raceMeta.time.split(":").map(Number);
-  const postTime = new Date(year, m - 1, d, hh, mm, 0, 0);
-  return new Date(postTime.getTime() - AUTO_CLOSE_MINUTES * 60 * 1000);
-}
-
-function formatDeadlineTimeStr(raceMeta) {
-  const dl = getRaceDeadlineDate(raceMeta);
-  if (!dl) return "";
-  const h = String(dl.getHours()).padStart(2, "0");
-  const m = String(dl.getMinutes()).padStart(2, "0");
-  return `${h}:${m}`;
-}
-
-function isRaceEffectivelyLocked(raceId) {
-  const rData = getRaceData(raceId);
-  if (rData.lockMode === "locked") return true;
-  if (rData.lockMode === "open") return false;
-  if (rData.locked === true && !rData.lockMode) return true;
-
-  const raceMeta = RACES.find(r => r.id === raceId);
-  const deadline = getRaceDeadlineDate(raceMeta);
-  if (deadline && new Date() >= deadline) {
-    return true;
-  }
-  return false;
-}
-
-// ==================== 専用URL判定ロジック ====================
-function getUrlPlayerParam() {
-  const params = new URLSearchParams(window.location.search);
-  return (params.get("player") || params.get("p") || "").trim();
-}
-
-function applyUrlLockedPlayer() {
-  const param = getUrlPlayerParam();
-  if (!param) {
-    isUrlLockedPlayer = false;
-    return false;
-  }
-
-  let matched = null;
-  if (/^[1-3]$/.test(param)) {
-    const idx = parseInt(param, 10) - 1;
-    if (appState.players[idx]) {
-      matched = appState.players[idx];
-    }
-  }
-  if (!matched) {
-    matched = appState.players.find(p => p.id === param || p.name === param) || null;
-  }
-
-  if (matched) {
-    currentPlayerId = matched.id;
-    isUrlLockedPlayer = true;
-    localStorage.setItem("keiba_current_player", currentPlayerId);
-    const rData = getRaceData(currentRaceId);
-    if (rData.votes[currentPlayerId]) {
-      document.getElementById("betTypeSelect").value = rData.votes[currentPlayerId].betType;
-    } else {
-      document.getElementById("betTypeSelect").value = "umaren";
-    }
-    return true;
-  }
-
-  isUrlLockedPlayer = false;
-  return false;
-}
-
-function buildPlayerShareUrl(indexZeroBased) {
-  const url = new URL(window.location.href);
-  url.search = "";
-  url.hash = "";
-  url.searchParams.set("player", String(indexZeroBased + 1));
-  return url.toString();
-}
-
-async function copyPlayerUrl(indexZeroBased, playerName) {
-  const shareUrl = buildPlayerShareUrl(indexZeroBased);
-  try {
-    await navigator.clipboard.writeText(shareUrl);
-    alert(`「${playerName}」さん専用URLをコピーしました。\nLINE等でそのまま送ってください。\n\n${shareUrl}`);
-  } catch (e) {
-    prompt(`「${playerName}」さん専用URLです。コピーして共有してください。`, shareUrl);
-  }
-}
-
-// ==================== 初期化 ====================
-window.addEventListener("DOMContentLoaded", async () => {
-  document.getElementById("yearText").textContent = new Date().getFullYear();
-  initRaceSelect();
-  loadLocalData();
-
-  if (firebaseUrl) {
-    document.getElementById("firebaseUrlInput").value = firebaseUrl;
-    await pullFromFirebase();
-  }
-
-  const locked = applyUrlLockedPlayer();
-  renderAll();
-
-  if (!locked) {
-    openPlayerModal();
-  }
-
-  setInterval(() => {
-    renderAll();
-    if (firebaseUrl && !document.querySelector(".modal-overlay.open:not(#playerModal)")) {
-      pullFromFirebase(true);
-    }
-  }, 15000);
-});
-
-// ==================== 週次自動絞り込み（月曜0:00切替） ====================
-function getWeekMonday(dateObj) {
-  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  return d;
-}
-
-function getTargetWeekRaces() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const thisMonday = getWeekMonday(now);
-  const nextMonday = new Date(thisMonday);
-  nextMonday.setDate(thisMonday.getDate() + 7);
-
-  let target = RACES.filter(r => {
-    const [m, d] = r.date.split("/").map(Number);
-    const rDate = new Date(year, m - 1, d);
-    return rDate >= thisMonday && rDate < nextMonday;
-  });
-
-  if (target.length === 0) {
-    const upcoming = RACES.find(r => {
-      const [m, d] = r.date.split("/").map(Number);
-      return new Date(year, m - 1, d) >= thisMonday;
-    }) || RACES[RACES.length - 1];
-
-    const [um, ud] = upcoming.date.split("/").map(Number);
-    const upMonday = getWeekMonday(new Date(year, um - 1, ud));
-    const upNextMonday = new Date(upMonday);
-    upNextMonday.setDate(upMonday.getDate() + 7);
-
-    target = RACES.filter(r => {
-      const [m, d] = r.date.split("/").map(Number);
-      const rDate = new Date(year, m - 1, d);
-      return rDate >= upMonday && rDate < upNextMonday;
-    });
-  }
-  return target;
-}
-
-function initRaceSelect() {
-  const sel = document.getElementById("raceSelect");
-  const visibleRaces = getTargetWeekRaces();
-  const activeIds = new Set(visibleRaces.map(r => r.id));
-
-  sel.innerHTML = RACES.map(r => {
-    const isThisWeek = activeIds.has(r.id);
-    const multLabel = r.mult > 1 ? ` ★${r.mult}倍` : "";
-    const disabledAttr = isThisWeek ? "" : " disabled";
-    return `<option value="${r.id}"${disabledAttr}>${r.name} (${r.date})${multLabel}</option>`;
-  }).join("");
-
-  if (!activeIds.has(currentRaceId)) {
-    currentRaceId = visibleRaces[0].id;
-    localStorage.setItem("keiba_current_race", currentRaceId);
-  }
-  sel.value = currentRaceId;
-}
-
-function getRaceData(raceId) {
-  if (!appState.races[raceId]) {
-    appState.races[raceId] = { locked: false, lockMode: "auto", result: null, votes: {} };
-  }
-  if (!appState.races[raceId].votes) {
-    appState.races[raceId].votes = {};
-  }
-  return appState.races[raceId];
-}
-
-// ==================== データ保存・Firebase同期 ====================
-function loadLocalData() {
-  const saved = localStorage.getItem("keiba_app_state");
-  if (saved) {
-    try {
-      const parsed = JSON.parse(saved);
-      appState.players = parsed.players || [];
-      appState.races = parsed.races || {};
-    } catch (e) {}
-  }
-}
-
-async function saveAppState() {
-  localStorage.setItem("keiba_app_state", JSON.stringify(appState));
-  if (firebaseUrl) {
-    await pushToFirebase();
-  }
-}
-
-function normalizeFbUrl(url) {
-  return url.trim().replace(/\/+$/, "");
-}
-
-async function pushToFirebase() {
-  if (!firebaseUrl) return;
-  const badge = document.getElementById("syncStatus");
-  badge.textContent = "同期中...";
-  try {
-    const res = await fetch(`${normalizeFbUrl(firebaseUrl)}/keiba_g1_battle.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(appState)
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    badge.textContent = "☁️ 同期済";
-  } catch (e) {
-    badge.textContent = "⚠️ 同期エラー";
-  }
-}
-
-async function pullFromFirebase(silent = false) {
-  if (!firebaseUrl) return;
-  const badge = document.getElementById("syncStatus");
-  if (!silent) badge.textContent = "読込中...";
-  try {
-    const res = await fetch(`${normalizeFbUrl(firebaseUrl)}/keiba_g1_battle.json`);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    if (data) {
-      appState.players = data.players || [];
-      appState.races = data.races || {};
-      localStorage.setItem("keiba_app_state", JSON.stringify(appState));
-    }
-    applyUrlLockedPlayer();
-    badge.textContent = "☁️ 同期済";
-    renderAll();
-    if (document.getElementById("playerModal").classList.contains("open")) {
-      renderPlayerModalList();
-    }
-  } catch (e) {
-    badge.textContent = "⚠️ 接続失敗";
-  }
-}
-
-function saveFirebaseConfig() {
-  const val = document.getElementById("firebaseUrlInput").value.trim();
-  firebaseUrl = val;
-  if (firebaseUrl) {
-    localStorage.setItem("keiba_firebase_url", firebaseUrl);
-    pullFromFirebase().then(() => {
-      alert("Firebase URLを保存し、データを同期しました。");
-      closeModal("settingsModal");
-    });
-  } else {
-    localStorage.removeItem("keiba_firebase_url");
-    document.getElementById("syncStatus").textContent = "ローカル";
-    alert("URLをクリアしました（ローカル保存モード）。");
-    closeModal("settingsModal");
-  }
-}
-
-function manualSync() {
-  if (!firebaseUrl) return alert("Firebase URLが設定されていません。");
-  pullFromFirebase().then(() => alert("最新データを取得しました。"));
-}
-
-function resetAllData() {
-  if (!confirm("すべてのプレイヤー・投票・結果データを完全に削除しますか？")) return;
-  appState = { players: [], races: {} };
-  currentPlayerId = "";
-  isUrlLockedPlayer = false;
-  localStorage.removeItem("keiba_current_player");
-  saveAppState().then(() => {
-    renderAll();
-    closeModal("settingsModal");
-    openPlayerModal();
-  });
-}
-
-// ==================== プレイヤー管理 ====================
-function openPlayerModal() {
-  if (isUrlLockedPlayer) return;
-  renderPlayerModalList();
-  document.getElementById("playerModal").classList.add("open");
-}
-
-function renderPlayerModalList() {
-  const container = document.getElementById("playerListContainer");
-  if (appState.players.length === 0) {
-    container.innerHTML = `<p style="color:var(--sub); font-size:0.88rem; text-align:center; padding:10px;">まだプレイヤーが登録されていません。下から登録してください。</p>`;
-  } else {
-    container.innerHTML = appState.players.map((p, idx) => {
-      const isMe = p.id === currentPlayerId;
-      return `
-        <div class="player-select-item" style="${isMe ? 'border-color:var(--primary); background:#f1f8e9;' : ''}">
-          <div>
-            <strong>${idx + 1}. ${escapeHtml(p.name)}</strong>
-            ${isMe ? '<span style="font-size:0.75rem; color:var(--primary); margin-left:4px;">●選択中</span>' : ''}
-          </div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-            <button class="btn-small btn-info" onclick="copyPlayerUrl(${idx}, '${escapeHtml(p.name)}')">🔗 URLコピー</button>
-            <button class="btn-small btn-primary" onclick="selectPlayer('${p.id}')">選択</button>
-            <button class="btn-small btn-danger" onclick="deletePlayer('${p.id}')">削除</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-  document.getElementById("newPlayerForm").style.display = appState.players.length >= 3 ? "none" : "block";
-}
-
-async function registerPlayer() {
-  if (appState.players.length >= 3) return alert("プレイヤーは最大3名までです。");
-  const input = document.getElementById("newPlayerName");
-  const name = input.value.trim();
-  if (!name) return alert("名前を入力してください。");
-
-  const newId = "p_" + Date.now();
-  appState.players.push({ id: newId, name });
-  input.value = "";
-  currentPlayerId = newId;
-  localStorage.setItem("keiba_current_player", currentPlayerId);
-
-  await saveAppState();
-  renderPlayerModalList();
-  renderAll();
-}
-
-function selectPlayer(id) {
-  currentPlayerId = id;
-  localStorage.setItem("keiba_current_player", currentPlayerId);
-  const rData = getRaceData(currentRaceId);
-  if (rData.votes[currentPlayerId]) {
-    document.getElementById("betTypeSelect").value = rData.votes[currentPlayerId].betType;
-  } else {
-    document.getElementById("betTypeSelect").value = "umaren";
-  }
-  renderAll();
-  closeModal("playerModal");
-}
-
-async function deletePlayer(id) {
-  const target = appState.players.find(p => p.id === id);
-  if (!target) return;
-  if (!confirm(`プレイヤー「${target.name}」と過去の投票データを削除しますか？`)) return;
-
-  appState.players = appState.players.filter(p => p.id !== id);
-  Object.values(appState.races).forEach(r => {
-    if (r.votes && r.votes[id]) delete r.votes[id];
-  });
-  if (currentPlayerId === id) {
-    currentPlayerId = appState.players[0] ? appState.players[0].id : "";
-    localStorage.setItem("keiba_current_player", currentPlayerId);
-  }
-  await saveAppState();
-  renderPlayerModalList();
-  renderAll();
-}
-// ==================== レース＆締切管理 ====================
-function onRaceChange() {
-  currentRaceId = document.getElementById("raceSelect").value;
-  localStorage.setItem("keiba_current_race", currentRaceId);
-
-  const rData = getRaceData(currentRaceId);
-  if (currentPlayerId && rData.votes[currentPlayerId]) {
-    document.getElementById("betTypeSelect").value = rData.votes[currentPlayerId].betType;
-  } else {
-    document.getElementById("betTypeSelect").value = "umaren";
-  }
-  renderAll();
-}
-
-function onBetTypeChange() {
-  const rData = getRaceData(currentRaceId);
-  const myVote = rData.votes[currentPlayerId];
-  const newType = document.getElementById("betTypeSelect").value;
-  if (myVote && myVote.bets && myVote.bets.length > 0 && myVote.betType !== newType) {
-    if (!confirm("予想形式を変更すると、このレースで現在登録中の買い目はリセットされます。よろしいですか？")) {
-      document.getElementById("betTypeSelect").value = myVote.betType;
-      return;
-    }
-    delete rData.votes[currentPlayerId];
-    saveAppState().then(() => renderAll());
-  }
-}
-
-async function toggleRaceLock() {
-  const rData = getRaceData(currentRaceId);
-  const currentlyLocked = isRaceEffectivelyLocked(currentRaceId);
-  if (currentlyLocked) {
-    rData.locked = false;
-    rData.lockMode = "open";
-  } else {
-    rData.locked = true;
-    rData.lockMode = "locked";
-  }
-  await saveAppState();
-  renderAll();
-}
-
-function openResultFromSettings() {
-  closeModal("settingsModal");
-  openResultModal();
-}
-
-// ==================== ポイント計算ロジック ====================
-function truncate2(num) {
-  return Math.floor(Math.round(num * 10000) / 100) / 100;
-}
-
-function horseToWaku(horseNum, totalHorses = 18) {
-  const h = Number(horseNum);
-  const t = Number(totalHorses) || 18;
-  if (t <= 8) return h;
-  const doubleCount = t - 8;
-  const singleCount = 8 - doubleCount;
-  if (h <= singleCount) return h;
-  return singleCount + Math.ceil((h - singleCount) / 2);
-}
-
-function checkBetHit(betType, betStr, result) {
-  if (!result) return false;
-  const nums = betStr.split("-").map(Number);
-  const { first, second, third, totalHorses } = result;
-
-  if (betType === "wakuren") {
-    const w1 = horseToWaku(first, totalHorses);
-    const w2 = horseToWaku(second, totalHorses);
-    const target = [w1, w2].sort((a, b) => a - b);
-    const picked = [...nums].sort((a, b) => a - b);
-    return target[0] === picked[0] && target[1] === picked[1];
-  }
-  if (betType === "umaren") {
-    const target = [first, second].sort((a, b) => a - b);
-    const picked = [...nums].sort((a, b) => a - b);
-    return target[0] === picked[0] && target[1] === picked[1];
-  }
-  if (betType === "umatan") {
-    return nums[0] === first && nums[1] === second;
-  }
-  if (betType === "sanrenpuku") {
-    const target = [first, second, third].sort((a, b) => a - b);
-    const picked = [...nums].sort((a, b) => a - b);
-    return target[0] === picked[0] && target[1] === picked[1] && target[2] === picked[2];
-  }
-  if (betType === "sanrentan") {
-    return nums[0] === first && nums[1] === second && nums[2] === third;
-  }
-  return false;
-}
-
-// 1的中あたりの獲得予定ポイント（少点数ボーナスなし：基礎点 × レース倍率）
 function calcExpectedHitPoints(raceId, vote) {
   if (!vote || !vote.bets || vote.bets.length === 0) return 0;
   const raceMeta = RACES.find(r => r.id === raceId);
