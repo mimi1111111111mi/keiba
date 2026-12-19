@@ -1116,6 +1116,17 @@ function openShutubaModal() {
   document.getElementById("shutubaModal").classList.add("open");
 }
 
+function formatFetchedAt(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return "";
+  const mo = d.getMonth() + 1;
+  const da = d.getDate();
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${mo}/${da} ${hh}:${mm}`;
+}
+
 function renderShutubaList() {
   const rData = getRaceData(currentRaceId);
   const body = document.getElementById("shutubaListBody");
@@ -1123,7 +1134,11 @@ function renderShutubaList() {
     body.innerHTML = `<p style="text-align:center; color:var(--sub); font-size:0.84rem; padding:14px;">まだ出走馬データが取得されていません。<br>上の「出走馬を自動取得」ボタンを押してください。</p>`;
     return;
   }
+  const timeStr = rData.horsesUpdatedAt ? formatFetchedAt(rData.horsesUpdatedAt) : "未記録";
   body.innerHTML = `
+    <div style="text-align:right; font-size:0.76rem; color:var(--sub); margin-bottom:4px;">
+      🕒 最終取得日時: <strong>${timeStr}</strong>
+    </div>
     <table class="shutuba-table">
       <thead>
         <tr>
@@ -1147,7 +1162,6 @@ function renderShutubaList() {
   `;
 }
 
-
 async function fetchShutubaFromGas() {
   const raceMeta = RACES.find(r => r.id === currentRaceId);
   const year = new Date().getFullYear();
@@ -1155,7 +1169,7 @@ async function fetchShutubaFromGas() {
   const statusEl = document.getElementById("gasShutubaStatus");
 
   btn.disabled = true;
-  statusEl.textContent = "⏳ netkeibaから出走馬を取得中...";
+  statusEl.textContent = "⏳ netkeibaから出走馬・オッズを取得中...";
   statusEl.style.color = "var(--info)";
   statusEl.style.display = "block";
 
@@ -1167,9 +1181,10 @@ async function fetchShutubaFromGas() {
     if (json.status === "ok" && json.horses && json.horses.length > 0) {
       const rData = getRaceData(currentRaceId);
       rData.horses = json.horses;
+      rData.horsesUpdatedAt = Date.now();
       await saveAppState();
       renderShutubaList();
-      statusEl.textContent = `✅ ${json.horses.length}頭を取得して保存しました！`;
+      statusEl.textContent = `✅ ${json.horses.length}頭を取得して保存しました！（${formatFetchedAt(rData.horsesUpdatedAt)}）`;
       statusEl.style.color = "var(--primary)";
     } else {
       statusEl.textContent = `⚠️ ${json.message || "出馬表がまだ公開されていません"}`;
