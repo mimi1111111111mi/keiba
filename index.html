@@ -544,13 +544,15 @@
     gap: 6px;
     margin: 8px 0 10px;
   }
-  .form-cols.cols-2 { grid-template-columns: repeat(2, 1fr); }
-  .form-cols.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .form-cols.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-cols.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .form-cols.cols-stack { grid-template-columns: 1fr; }
   .form-col {
     background: #f8faf9;
     border: 1px solid #dce6df;
     border-radius: 8px;
     padding: 6px;
+    min-width: 0;
   }
   .form-col-header {
     text-align: center;
@@ -563,14 +565,14 @@
   }
   .form-col-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
   }
-  .form-col-list {
-    display: flex;
-    flex-direction: column;
+  .form-col-horse-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
-    max-height: 250px;
+    max-height: 150px;
     overflow-y: auto;
   }
   .form-num-btn {
@@ -589,34 +591,41 @@
     border-color: var(--accent);
   }
   .form-horse-btn {
-    padding: 5px 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 6px;
     border: 1px solid #ccc;
     border-radius: 5px;
     background: #fff;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: bold;
     cursor: pointer;
     text-align: left;
-    white-space: nowrap;
+    min-width: 0;
+  }
+  .form-horse-btn span.fh-num {
+    display: inline-block;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+    border-radius: 3px;
+    text-align: center;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+  .form-horse-btn span.fh-name {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
   }
   .form-horse-btn.selected {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
+    background: #fff3e0;
+    border: 1.5px solid var(--accent);
+    color: var(--text);
   }
 
-  .selected-preview-box {
-    font-size: 0.78rem;
-    color: var(--primary);
-    background: #f8faf9;
-    border: 1px dashed #a5d6a7;
-    border-radius: 6px;
-    padding: 6px 8px;
-    margin-bottom: 8px;
-    line-height: 1.4;
-  }
 
   .waku-1 { background: #ffffff; color: #000; border: 1px solid #999; }
   .waku-2 { background: #222222; color: #fff; }
@@ -1826,17 +1835,26 @@ function renderVoteSelector() {
       ? (bt.count === 2 ? ["1着", "2着"] : ["1着", "2着", "3着"])
       : (bt.count === 2 ? ["1頭目", "2頭目"] : ["1頭目", "2頭目", "3頭目"]);
 
-    let html = `<div style="font-size:0.82rem; font-weight:bold; margin-bottom:4px;">各列から選択して「展開して追加」を押してください。</div>`;
-    html += `<div class="form-cols cols-${bt.count}">`;
+    const colsClass = isHorseMode ? "cols-stack" : `cols-${bt.count}`;
+    let html = `<div style="font-size:0.82rem; font-weight:bold; margin-bottom:4px;">各枠から選択して「展開して追加」を押してください。</div>`;
+    html += `<div class="form-cols ${colsClass}">`;
+
     for (let c = 0; c < bt.count; c++) {
-      html += `<div class="form-col"><div class="form-col-header">${colTitles[c]}</div>`;
+      const selectedCount = formCols[c].length;
+      html += `<div class="form-col"><div class="form-col-header">${colTitles[c]}（${selectedCount}頭選択中）</div>`;
       if (isHorseMode) {
-        html += `<div class="form-col-list">`;
+        html += `<div class="form-col-horse-grid">`;
         for (let i = 1; i <= maxSelectable; i++) {
           const h = getHorseByNum(i);
+          const waku = h && h.waku ? h.waku : horseToWaku(i, maxSelectable);
           const selCls = formCols[c].includes(i) ? " selected" : "";
           const nm = h ? escapeHtml(h.name) : `${i}番`;
-          html += `<button type="button" class="form-horse-btn${selCls}" onclick="onSelectFormationNum(${c}, ${i})">${i} ${nm}</button>`;
+          html += `
+            <button type="button" class="form-horse-btn${selCls}" onclick="onSelectFormationNum(${c}, ${i})">
+              <span class="fh-num waku-${waku}">${i}</span>
+              <span class="fh-name">${nm}</span>
+            </button>
+          `;
         }
         html += `</div>`;
       } else {
@@ -1912,6 +1930,7 @@ function renderVoteSelector() {
 
   area.innerHTML = gridHtml;
 }
+
 
 function onSelectFormationNum(colIdx, num) {
   if (formCols[colIdx].includes(num)) {
