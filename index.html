@@ -231,7 +231,7 @@
     border: 1px solid #c5e1a5;
     padding: 5px 9px;
     border-radius: 6px;
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     font-weight: bold;
     display: flex;
     align-items: center;
@@ -241,6 +241,11 @@
     background: #fff3e0;
     border-color: #ff9800;
     color: #e65100;
+  }
+  .bet-chip-sub {
+    font-size: 0.74rem;
+    font-weight: normal;
+    color: var(--sub);
   }
   .bet-del {
     color: var(--danger);
@@ -321,7 +326,7 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.85rem;
-    margin-top: 8px;
+    margin-top: 6px;
   }
   .shutuba-table th, .shutuba-table td {
     border-bottom: 1px solid #eee;
@@ -338,6 +343,7 @@
     border-radius: 4px;
     font-weight: bold;
     font-size: 0.8rem;
+    text-align: center;
   }
   .rank-pill {
     display: inline-block;
@@ -378,7 +384,7 @@
     align-items: center;
     border-bottom: 1px solid #eee;
     padding-bottom: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     font-weight: bold;
     font-size: 1.05rem;
   }
@@ -394,8 +400,49 @@
     white-space: nowrap;
   }
 
+  /* 投票モーダル内 表示切替バー（数字のみ / 馬名表示） */
+  .display-toggle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f1f8e9;
+    border: 1px solid #c5e1a5;
+    border-radius: 8px;
+    padding: 6px 8px;
+    margin-bottom: 10px;
+    gap: 6px;
+  }
+  .display-toggle-label {
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .display-toggle-btns {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .disp-btn {
+    padding: 5px 9px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 0.76rem;
+    font-weight: bold;
+    cursor: pointer;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .disp-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
   /* 投票モーダル内UI（4タブ：通常・ボックス・軸1頭流し・フォーメーション） */
-  .method-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+  .method-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
   .method-btn {
     flex: 1;
     padding: 8px 4px;
@@ -413,11 +460,12 @@
     border-color: var(--primary);
   }
 
+  /* 数字のみグリッド（6列） */
   .num-grid {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 6px;
-    margin: 8px 0 12px;
+    margin: 8px 0 10px;
   }
   .num-btn {
     padding: 10px 0;
@@ -432,11 +480,69 @@
   .num-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
   .num-btn.axis { background: var(--danger); color: #fff; border-color: var(--danger); }
 
+  /* 馬名＋オッズ表示グリッド（2列） */
+  .horse-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin: 8px 0 10px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .horse-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 8px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+  }
+  .horse-btn.selected {
+    background: #fff3e0;
+    border: 2px solid var(--accent);
+  }
+  .horse-btn.axis {
+    background: #ffebee;
+    border: 2px solid var(--danger);
+  }
+  .horse-btn-num {
+    display: inline-block;
+    min-width: 24px;
+    height: 24px;
+    line-height: 24px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-weight: bold;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .horse-btn-info {
+    overflow: hidden;
+    flex: 1;
+  }
+  .horse-btn-name {
+    font-size: 0.8rem;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+  }
+  .horse-btn-odds {
+    font-size: 0.7rem;
+    color: var(--danger);
+    font-weight: bold;
+  }
+
   /* フォーメーション列表示用UI */
   .form-cols {
     display: grid;
     gap: 6px;
-    margin: 8px 0 12px;
+    margin: 8px 0 10px;
   }
   .form-cols.cols-2 { grid-template-columns: repeat(2, 1fr); }
   .form-cols.cols-3 { grid-template-columns: repeat(3, 1fr); }
@@ -460,6 +566,13 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 4px;
   }
+  .form-col-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 250px;
+    overflow-y: auto;
+  }
   .form-num-btn {
     padding: 7px 0;
     border: 1px solid #ccc;
@@ -474,6 +587,35 @@
     background: var(--accent);
     color: #fff;
     border-color: var(--accent);
+  }
+  .form-horse-btn {
+    padding: 5px 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: #fff;
+    font-size: 0.72rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .form-horse-btn.selected {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .selected-preview-box {
+    font-size: 0.78rem;
+    color: var(--primary);
+    background: #f8faf9;
+    border: 1px dashed #a5d6a7;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 8px;
+    line-height: 1.4;
   }
 
   .waku-1 { background: #ffffff; color: #000; border: 1px solid #999; }
@@ -631,7 +773,7 @@
   </div>
 </div>
 
-<!-- ② 買い目登録モーダル（フォーメーション含む4タブ） -->
+<!-- ② 買い目登録モーダル（数字のみ / 馬名表示 切替スイッチ付き） -->
 <div class="modal-overlay" id="voteModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -639,7 +781,16 @@
       <button class="modal-close" onclick="closeModal('voteModal')">戻る</button>
     </div>
 
-    <div style="font-size:0.82rem; color:var(--sub); margin-bottom:8px;">
+    <!-- 表示切替ボタン -->
+    <div class="display-toggle-bar" id="voteDisplayToggleBar">
+      <span class="display-toggle-label">ボタン表示</span>
+      <div class="display-toggle-btns">
+        <button type="button" class="disp-btn active" id="dispNumBtn" onclick="setVoteDisplayMode('number')">🔢 数字のみ</button>
+        <button type="button" class="disp-btn" id="dispHorseBtn" onclick="setVoteDisplayMode('horse')">🐎 馬名＋オッズ</button>
+      </div>
+    </div>
+
+    <div style="font-size:0.78rem; color:var(--sub); margin-bottom:8px;">
       ※1レースにつき<strong>1形式・最大6点</strong>まで登録可能（7点以上は投票時にエラーになります）
     </div>
 
@@ -652,7 +803,7 @@
 
     <div id="voteSelectorArea"></div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px;">
       <span style="font-size:0.88rem; font-weight:bold;">作成中の買い目 (<span id="draftCount">0</span>/6点)</span>
       <button class="btn-small btn-gray" onclick="clearDraftBets()">全クリア</button>
     </div>
@@ -765,7 +916,7 @@
   </div>
 </div>
 
-<!-- ⑦ 出走馬確認モーダル（GASワンタップ取得対応） -->
+<!-- ⑦ 出走馬確認モーダル（GASワンタップ取得・オッズ・最終取得日時対応） -->
 <div class="modal-overlay" id="shutubaModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -773,7 +924,7 @@
       <button class="modal-close" onclick="closeModal('shutubaModal')">戻る</button>
     </div>
     <button type="button" class="btn-full btn-primary" id="gasShutubaBtn" style="margin-top:0;" onclick="fetchShutubaFromGas()">
-      🔄 出走馬を自動取得（netkeiba）
+      🔄 出走馬・オッズを自動取得（netkeiba）
     </button>
     <div id="gasShutubaStatus" class="gas-status-msg">⏳ netkeibaから出走馬を取得中...</div>
     <div id="shutubaListBody" style="margin-top:10px;"></div>
@@ -849,6 +1000,7 @@ let appState = {
 let currentPlayerId = localStorage.getItem("keiba_current_player") || "";
 let currentRaceId = localStorage.getItem("keiba_current_race") || "";
 let firebaseUrl = localStorage.getItem("keiba_firebase_url") || DEFAULT_FIREBASE_URL;
+let voteDisplayMode = localStorage.getItem("keiba_vote_display_mode") || "number";
 let currentTab = "current";
 let isUrlLockedPlayer = false;
 
@@ -1107,15 +1259,7 @@ async function pullFromFirebase(silent = false) {
   }
 }
 
-// ==================== GAS ワンタップ自動取得（出走馬＆結果） ====================
-function openShutubaModal() {
-  const raceMeta = RACES.find(r => r.id === currentRaceId);
-  document.getElementById("shutubaModalTitle").textContent = `🐎 ${raceMeta.name} 出走馬一覧`;
-  document.getElementById("gasShutubaStatus").style.display = "none";
-  renderShutubaList();
-  document.getElementById("shutubaModal").classList.add("open");
-}
-
+// ==================== GAS ワンタップ自動取得（出走馬・オッズ・結果） ====================
 function formatFetchedAt(ts) {
   if (!ts) return "";
   const d = new Date(ts);
@@ -1127,11 +1271,19 @@ function formatFetchedAt(ts) {
   return `${mo}/${da} ${hh}:${mm}`;
 }
 
+function openShutubaModal() {
+  const raceMeta = RACES.find(r => r.id === currentRaceId);
+  document.getElementById("shutubaModalTitle").textContent = `🐎 ${raceMeta.name} 出走馬一覧`;
+  document.getElementById("gasShutubaStatus").style.display = "none";
+  renderShutubaList();
+  document.getElementById("shutubaModal").classList.add("open");
+}
+
 function renderShutubaList() {
   const rData = getRaceData(currentRaceId);
   const body = document.getElementById("shutubaListBody");
   if (!rData.horses || rData.horses.length === 0) {
-    body.innerHTML = `<p style="text-align:center; color:var(--sub); font-size:0.84rem; padding:14px;">まだ出走馬データが取得されていません。<br>上の「出走馬を自動取得」ボタンを押してください。</p>`;
+    body.innerHTML = `<p style="text-align:center; color:var(--sub); font-size:0.84rem; padding:14px;">まだ出走馬データが取得されていません。<br>上の「出走馬・オッズを自動取得」ボタンを押してください。</p>`;
     return;
   }
   const timeStr = rData.horsesUpdatedAt ? formatFetchedAt(rData.horsesUpdatedAt) : "未記録";
@@ -1551,7 +1703,49 @@ function calcAnnualTotal(playerId) {
   return truncate2(sum);
 }
 
-// ==================== 投票モーダルロジック ====================
+// ==================== 投票モーダルロジック（数字のみ / 馬名＋オッズ切替対応） ====================
+function getHorseByNum(num) {
+  const rData = getRaceData(currentRaceId);
+  return (rData.horses || []).find(h => Number(h.umaban) === Number(num)) || null;
+}
+
+function formatBetWithHorseNames(betType, betStr) {
+  if (betType === "wakuren") return "";
+  const nums = betStr.split("-").map(Number);
+  const names = nums.map(n => {
+    const h = getHorseByNum(n);
+    return h ? h.name : "";
+  });
+  if (names.every(x => !x)) return "";
+  return names.map((nm, i) => nm || `${nums[i]}番`).join(" / ");
+}
+
+function setVoteDisplayMode(mode) {
+  voteDisplayMode = mode;
+  localStorage.setItem("keiba_vote_display_mode", mode);
+  updateVoteDisplayToggleUI();
+  renderVoteSelector();
+  renderDraftBets();
+}
+
+function updateVoteDisplayToggleUI() {
+  const btKey = document.getElementById("betTypeSelect").value;
+  const rData = getRaceData(currentRaceId);
+  const hasHorses = rData.horses && rData.horses.length > 0;
+  const bar = document.getElementById("voteDisplayToggleBar");
+
+  // 枠連または出走馬未取得時は数字のみに固定
+  if (btKey === "wakuren" || !hasHorses) {
+    bar.style.display = "none";
+  } else {
+    bar.style.display = "flex";
+  }
+
+  const isHorse = (voteDisplayMode === "horse" && btKey !== "wakuren" && hasHorses);
+  document.getElementById("dispNumBtn").classList.toggle("active", !isHorse);
+  document.getElementById("dispHorseBtn").classList.toggle("active", isHorse);
+}
+
 function openVoteModal() {
   if (!currentPlayerId) {
     alert("先にプレイヤーを選択してください。");
@@ -1575,6 +1769,7 @@ function openVoteModal() {
     draftBets = [];
   }
 
+  updateVoteDisplayToggleUI();
   setVoteMethod("normal");
   document.getElementById("voteModal").classList.add("open");
 }
@@ -1594,27 +1789,67 @@ function setVoteMethod(method) {
   renderDraftBets();
 }
 
+function buildSelectedPreviewHtml(btKey) {
+  if (btKey === "wakuren") return "";
+  const rData = getRaceData(currentRaceId);
+  if (!rData.horses || rData.horses.length === 0) return "";
+
+  const labelOf = (n) => {
+    const h = getHorseByNum(n);
+    return h ? `${n}.${escapeHtml(h.name)}` : `${n}番`;
+  };
+
+  if (voteMethod === "nagashi") {
+    if (axisNum === null && selectedNums.length === 0) return "";
+    const axStr = axisNum !== null ? `軸: <strong>${labelOf(axisNum)}</strong>` : "軸: 未選択";
+    const opStr = selectedNums.length > 0 ? ` ／ 相手: ${selectedNums.map(labelOf).join(", ")}` : "";
+    return `<div class="selected-preview-box">${axStr}${opStr}</div>`;
+  }
+  if (voteMethod === "normal" || voteMethod === "box") {
+    if (selectedNums.length === 0) return "";
+    return `<div class="selected-preview-box">選択中: <strong>${selectedNums.map(labelOf).join(" / ")}</strong></div>`;
+  }
+  return "";
+}
+
 function renderVoteSelector() {
   const btKey = document.getElementById("betTypeSelect").value;
   const bt = BET_TYPES[btKey];
   const area = document.getElementById("voteSelectorArea");
+  const rData = getRaceData(currentRaceId);
+  const hasHorses = rData.horses && rData.horses.length > 0;
+  const isHorseMode = (voteDisplayMode === "horse" && btKey !== "wakuren" && hasHorses);
+  const maxSelectable = (btKey !== "wakuren" && hasHorses) ? rData.horses.length : bt.maxNum;
 
   if (voteMethod === "formation") {
     const colTitles = bt.ordered
       ? (bt.count === 2 ? ["1着", "2着"] : ["1着", "2着", "3着"])
       : (bt.count === 2 ? ["1頭目", "2頭目"] : ["1頭目", "2頭目", "3頭目"]);
 
-    let html = `<div style="font-size:0.82rem; font-weight:bold; margin-bottom:4px;">各列から馬番を選択して「展開して追加」を押してください。</div>`;
+    let html = `<div style="font-size:0.82rem; font-weight:bold; margin-bottom:4px;">各列から選択して「展開して追加」を押してください。</div>`;
     html += `<div class="form-cols cols-${bt.count}">`;
     for (let c = 0; c < bt.count; c++) {
-      html += `<div class="form-col"><div class="form-col-header">${colTitles[c]}</div><div class="form-col-grid">`;
-      for (let i = 1; i <= bt.maxNum; i++) {
-        let cls = "form-num-btn";
-        if (btKey === "wakuren") cls += ` waku-${i}`;
-        if (formCols[c].includes(i)) cls += " selected";
-        html += `<button type="button" class="${cls}" onclick="onSelectFormationNum(${c}, ${i})">${i}</button>`;
+      html += `<div class="form-col"><div class="form-col-header">${colTitles[c]}</div>`;
+      if (isHorseMode) {
+        html += `<div class="form-col-list">`;
+        for (let i = 1; i <= maxSelectable; i++) {
+          const h = getHorseByNum(i);
+          const selCls = formCols[c].includes(i) ? " selected" : "";
+          const nm = h ? escapeHtml(h.name) : `${i}番`;
+          html += `<button type="button" class="form-horse-btn${selCls}" onclick="onSelectFormationNum(${c}, ${i})">${i} ${nm}</button>`;
+        }
+        html += `</div>`;
+      } else {
+        html += `<div class="form-col-grid">`;
+        for (let i = 1; i <= maxSelectable; i++) {
+          let cls = "form-num-btn";
+          if (btKey === "wakuren") cls += ` waku-${i}`;
+          if (formCols[c].includes(i)) cls += " selected";
+          html += `<button type="button" class="${cls}" onclick="onSelectFormationNum(${c}, ${i})">${i}</button>`;
+        }
+        html += `</div>`;
       }
-      html += `</div></div>`;
+      html += `</div>`;
     }
     html += `</div>`;
     html += `<button type="button" class="btn-full btn-primary" onclick="generateCombinationBets()">＋ フォーメーションを展開して追加</button>`;
@@ -1631,16 +1866,43 @@ function renderVoteSelector() {
     guide = `1つ目が【軸】（赤）、2つ目以降が【相手】（橙）になります。`;
   }
 
-  let gridHtml = `<div style="font-size:0.82rem; font-weight:bold; margin-bottom:4px;">${guide}</div><div class="num-grid">`;
-  for (let i = 1; i <= bt.maxNum; i++) {
-    let cls = "num-btn";
-    if (btKey === "wakuren") cls += ` waku-${i}`;
-    if (voteMethod === "nagashi" && axisNum === i) cls += " axis";
-    else if (selectedNums.includes(i)) cls += " selected";
+  let gridHtml = `<div style="font-size:0.82rem; font-weight:bold; margin-bottom:4px;">${guide}</div>`;
 
-    gridHtml += `<button type="button" class="${cls}" onclick="onSelectNum(${i})">${i}</button>`;
+  if (isHorseMode) {
+    gridHtml += `<div class="horse-grid">`;
+    for (let i = 1; i <= maxSelectable; i++) {
+      const h = getHorseByNum(i);
+      const waku = h && h.waku ? h.waku : horseToWaku(i, maxSelectable);
+      const name = h ? escapeHtml(h.name) : `${i}番`;
+      const oddsStr = (h && h.odds) ? `${escapeHtml(h.odds)}倍` : "-";
+      let cls = "horse-btn";
+      if (voteMethod === "nagashi" && axisNum === i) cls += " axis";
+      else if (selectedNums.includes(i)) cls += " selected";
+
+      gridHtml += `
+        <button type="button" class="${cls}" onclick="onSelectNum(${i})">
+          <span class="horse-btn-num waku-${waku}">${i}</span>
+          <div class="horse-btn-info">
+            <div class="horse-btn-name">${name}</div>
+            <div class="horse-btn-odds">${oddsStr}</div>
+          </div>
+        </button>
+      `;
+    }
+    gridHtml += `</div>`;
+  } else {
+    gridHtml += `<div class="num-grid">`;
+    for (let i = 1; i <= maxSelectable; i++) {
+      let cls = "num-btn";
+      if (btKey === "wakuren") cls += ` waku-${i}`;
+      if (voteMethod === "nagashi" && axisNum === i) cls += " axis";
+      else if (selectedNums.includes(i)) cls += " selected";
+
+      gridHtml += `<button type="button" class="${cls}" onclick="onSelectNum(${i})">${i}</button>`;
+    }
+    gridHtml += `</div>`;
+    gridHtml += buildSelectedPreviewHtml(btKey);
   }
-  gridHtml += `</div>`;
 
   if (voteMethod === "normal") {
     gridHtml += `<button type="button" class="btn-full btn-primary" onclick="addNormalBet()">＋ この組み合わせを追加</button>`;
@@ -1822,17 +2084,22 @@ function renderDraftBets() {
   countEl.textContent = draftBets.length;
   countEl.style.color = draftBets.length > 6 ? "var(--danger)" : "inherit";
 
+  const btKey = document.getElementById("betTypeSelect").value;
   const list = document.getElementById("draftBetList");
   if (draftBets.length === 0) {
     list.innerHTML = `<span style="color:var(--sub); font-size:0.82rem;">買い目はまだありません</span>`;
     return;
   }
-  list.innerHTML = draftBets.map((b, i) => `
-    <div class="bet-chip">
-      <span>${b}</span>
-      <span class="bet-del" onclick="removeDraftBet(${i})">×</span>
-    </div>
-  `).join("");
+  list.innerHTML = draftBets.map((b, i) => {
+    const namesSub = formatBetWithHorseNames(btKey, b);
+    const subHtml = namesSub ? `<span class="bet-chip-sub">(${escapeHtml(namesSub)})</span>` : "";
+    return `
+      <div class="bet-chip">
+        <span>${b}</span>${subHtml}
+        <span class="bet-del" onclick="removeDraftBet(${i})">×</span>
+      </div>
+    `;
+  }).join("");
 }
 
 async function saveVotesAndClose() {
