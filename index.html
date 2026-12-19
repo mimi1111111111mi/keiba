@@ -378,6 +378,24 @@
     padding: 16px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.25);
   }
+  /* 投票モーダル専用（下部アクションバーを常時固定表示） */
+  .modal-box.vote-modal-box {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 14px 14px 0 14px;
+  }
+  .vote-modal-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 10px;
+  }
+  .vote-modal-footer {
+    background: #ffffff;
+    border-top: 1px solid #e0e0e0;
+    padding: 8px 0 12px 0;
+    flex-shrink: 0;
+  }
   .modal-header {
     display: flex;
     justify-content: space-between;
@@ -483,12 +501,9 @@
   /* 馬名＋オッズ表示グリッド（2列） */
   .horse-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-    margin: 8px 0 10px;
-    max-height: 290px;
-    overflow-y: auto;
-    padding-right: 2px;
+    margin: 8px 0 6px;
   }
   .horse-btn {
     display: flex;
@@ -500,6 +515,7 @@
     background: #fff;
     cursor: pointer;
     text-align: left;
+    min-width: 0;
   }
   .horse-btn.selected {
     background: #fff3e0;
@@ -538,11 +554,11 @@
     font-weight: bold;
   }
 
-  /* フォーメーション列表示用UI */
+  /* フォーメーション列表示用UI（崩れ防止・縦積み対応） */
   .form-cols {
     display: grid;
     gap: 6px;
-    margin: 8px 0 10px;
+    margin: 8px 0 6px;
   }
   .form-cols.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-cols.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -626,6 +642,16 @@
     color: var(--text);
   }
 
+  .selected-preview-box {
+    font-size: 0.78rem;
+    color: var(--primary);
+    background: #f8faf9;
+    border: 1px dashed #a5d6a7;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
 
   .waku-1 { background: #ffffff; color: #000; border: 1px solid #999; }
   .waku-2 { background: #222222; color: #fff; }
@@ -782,43 +808,50 @@
   </div>
 </div>
 
-<!-- ② 買い目登録モーダル（数字のみ / 馬名表示 切替スイッチ付き） -->
+<!-- ② 買い目登録モーダル（下部アクションボタン常時固定版） -->
 <div class="modal-overlay" id="voteModal">
-  <div class="modal-box">
-    <div class="modal-header">
+  <div class="modal-box vote-modal-box">
+    <div class="modal-header" style="flex-shrink:0;">
       <span id="voteModalTitle">📝 買い目登録</span>
       <button class="modal-close" onclick="closeModal('voteModal')">戻る</button>
     </div>
 
-    <!-- 表示切替ボタン -->
-    <div class="display-toggle-bar" id="voteDisplayToggleBar">
-      <span class="display-toggle-label">ボタン表示</span>
-      <div class="display-toggle-btns">
-        <button type="button" class="disp-btn active" id="dispNumBtn" onclick="setVoteDisplayMode('number')">🔢 数字のみ</button>
-        <button type="button" class="disp-btn" id="dispHorseBtn" onclick="setVoteDisplayMode('horse')">🐎 馬名＋オッズ</button>
+    <div class="vote-modal-scroll">
+      <!-- 表示切替ボタン -->
+      <div class="display-toggle-bar" id="voteDisplayToggleBar">
+        <span class="display-toggle-label">ボタン表示</span>
+        <div class="display-toggle-btns">
+          <button type="button" class="disp-btn active" id="dispNumBtn" onclick="setVoteDisplayMode('number')">🔢 数字のみ</button>
+          <button type="button" class="disp-btn" id="dispHorseBtn" onclick="setVoteDisplayMode('horse')">🐎 馬名＋オッズ</button>
+        </div>
       </div>
+
+      <div style="font-size:0.78rem; color:var(--sub); margin-bottom:8px;">
+        ※1レースにつき<strong>1形式・最大6点</strong>まで登録可能（7点以上は投票時にエラーになります）
+      </div>
+
+      <div class="method-tabs">
+        <button class="method-btn active" id="mNormal" onclick="setVoteMethod('normal')">通常</button>
+        <button class="method-btn" id="mBox" onclick="setVoteMethod('box')">ボックス</button>
+        <button class="method-btn" id="mNagashi" onclick="setVoteMethod('nagashi')">軸1頭流し</button>
+        <button class="method-btn" id="mFormation" onclick="setVoteMethod('formation')">フォーメーション</button>
+      </div>
+
+      <div id="voteSelectorArea"></div>
     </div>
 
-    <div style="font-size:0.78rem; color:var(--sub); margin-bottom:8px;">
-      ※1レースにつき<strong>1形式・最大6点</strong>まで登録可能（7点以上は投票時にエラーになります）
+    <!-- 常に画面下に固定表示される操作エリア -->
+    <div class="vote-modal-footer">
+      <div id="voteAddActionArea" style="margin-bottom:8px;"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <span style="font-size:0.84rem; font-weight:bold;">作成中の買い目 (<span id="draftCount">0</span>/6点)</span>
+        <button class="btn-small btn-gray" style="padding:4px 8px; font-size:0.74rem;" onclick="clearDraftBets()">全クリア</button>
+      </div>
+      <div class="bet-list" id="draftBetList" style="min-height:32px; max-height:68px; overflow-y:auto; background:#f9f9f9; padding:6px; border-radius:6px; margin-bottom:6px;"></div>
+
+      <button class="btn-full btn-accent" style="margin-top:0;" onclick="saveVotesAndClose()">✅ この内容で投票してトップへ戻る</button>
     </div>
-
-    <div class="method-tabs">
-      <button class="method-btn active" id="mNormal" onclick="setVoteMethod('normal')">通常</button>
-      <button class="method-btn" id="mBox" onclick="setVoteMethod('box')">ボックス</button>
-      <button class="method-btn" id="mNagashi" onclick="setVoteMethod('nagashi')">軸1頭流し</button>
-      <button class="method-btn" id="mFormation" onclick="setVoteMethod('formation')">フォーメーション</button>
-    </div>
-
-    <div id="voteSelectorArea"></div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px;">
-      <span style="font-size:0.88rem; font-weight:bold;">作成中の買い目 (<span id="draftCount">0</span>/6点)</span>
-      <button class="btn-small btn-gray" onclick="clearDraftBets()">全クリア</button>
-    </div>
-    <div class="bet-list" id="draftBetList" style="min-height:36px; background:#f9f9f9; padding:8px; border-radius:6px; margin-bottom:10px;"></div>
-
-    <button class="btn-full btn-accent" onclick="saveVotesAndClose()">✅ この内容で投票してトップへ戻る</button>
   </div>
 </div>
 
@@ -1825,10 +1858,20 @@ function renderVoteSelector() {
   const btKey = document.getElementById("betTypeSelect").value;
   const bt = BET_TYPES[btKey];
   const area = document.getElementById("voteSelectorArea");
+  const addArea = document.getElementById("voteAddActionArea");
   const rData = getRaceData(currentRaceId);
   const hasHorses = rData.horses && rData.horses.length > 0;
   const isHorseMode = (voteDisplayMode === "horse" && btKey !== "wakuren" && hasHorses);
   const maxSelectable = (btKey !== "wakuren" && hasHorses) ? rData.horses.length : bt.maxNum;
+
+  // 固定フッター内の「追加ボタン」を買い方に応じて描画
+  if (voteMethod === "normal") {
+    addArea.innerHTML = `<button type="button" class="btn-full btn-primary" style="margin-top:0;" onclick="addNormalBet()">＋ この組み合わせを追加</button>`;
+  } else if (voteMethod === "formation") {
+    addArea.innerHTML = `<button type="button" class="btn-full btn-primary" style="margin-top:0;" onclick="generateCombinationBets()">＋ フォーメーションを展開して追加</button>`;
+  } else {
+    addArea.innerHTML = `<button type="button" class="btn-full btn-primary" style="margin-top:0;" onclick="generateCombinationBets()">＋ 組み合わせを展開して追加</button>`;
+  }
 
   if (voteMethod === "formation") {
     const colTitles = bt.ordered
@@ -1836,7 +1879,7 @@ function renderVoteSelector() {
       : (bt.count === 2 ? ["1頭目", "2頭目"] : ["1頭目", "2頭目", "3頭目"]);
 
     const colsClass = isHorseMode ? "cols-stack" : `cols-${bt.count}`;
-    let html = `<div style="font-size:0.82rem; font-weight:bold; margin-bottom:4px;">各枠から選択して「展開して追加」を押してください。</div>`;
+    let html = `<div style="font-size:0.82rem; font-weight:bold; margin-bottom:4px;">各枠から選択して下の「展開して追加」を押してください。</div>`;
     html += `<div class="form-cols ${colsClass}">`;
 
     for (let c = 0; c < bt.count; c++) {
@@ -1870,14 +1913,13 @@ function renderVoteSelector() {
       html += `</div>`;
     }
     html += `</div>`;
-    html += `<button type="button" class="btn-full btn-primary" onclick="generateCombinationBets()">＋ フォーメーションを展開して追加</button>`;
     area.innerHTML = html;
     return;
   }
 
   let guide = "";
   if (voteMethod === "normal") {
-    guide = `${bt.count}つ選択して「1点追加」を押してください。`;
+    guide = `${bt.count}つ選択して下の「＋ この組み合わせを追加」を押してください。`;
   } else if (voteMethod === "box") {
     guide = `ボックス対象を選択してください（6点を超えた場合は後で削れます）。`;
   } else if (voteMethod === "nagashi") {
@@ -1922,15 +1964,8 @@ function renderVoteSelector() {
     gridHtml += buildSelectedPreviewHtml(btKey);
   }
 
-  if (voteMethod === "normal") {
-    gridHtml += `<button type="button" class="btn-full btn-primary" onclick="addNormalBet()">＋ この組み合わせを追加</button>`;
-  } else {
-    gridHtml += `<button type="button" class="btn-full btn-primary" onclick="generateCombinationBets()">＋ 組み合わせを展開して追加</button>`;
-  }
-
   area.innerHTML = gridHtml;
 }
-
 
 function onSelectFormationNum(colIdx, num) {
   if (formCols[colIdx].includes(num)) {
