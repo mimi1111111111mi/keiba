@@ -111,28 +111,30 @@
     white-space: nowrap;
   }
 
-  /* アクションバー（買い目登録・出走馬確認） */
+  /* アクションバー（買い目登録・出走馬確認・結果確認） */
   .action-bar {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 8px;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 6px;
     margin-bottom: 10px;
   }
   .btn-action {
     width: 100%;
-    padding: 12px 8px;
+    padding: 11px 4px;
     border: none;
     border-radius: 8px;
-    font-size: 0.92rem;
+    font-size: 0.84rem;
     font-weight: bold;
     color: #fff;
     cursor: pointer;
     text-align: center;
     box-shadow: 0 2px 4px rgba(0,0,0,0.14);
+    white-space: nowrap;
   }
   .btn-vote { background: var(--accent); }
   .btn-vote:disabled { background: #bdbdbd; cursor: not-allowed; box-shadow: none; }
   .btn-shutuba { background: var(--primary); }
+  .btn-result-top { background: var(--info); }
 
   /* ステータスバー */
   .status-banner {
@@ -314,7 +316,7 @@
     font-size: 0.9rem;
   }
 
-  /* 出馬表テーブル */
+  /* 出馬表・着順テーブル */
   .shutuba-table {
     width: 100%;
     border-collapse: collapse;
@@ -337,6 +339,16 @@
     font-weight: bold;
     font-size: 0.8rem;
   }
+  .rank-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 0.78rem;
+  }
+  .rank-pill.r1 { background: #fff8e1; color: #e65100; border: 1px solid #ffb300; }
+  .rank-pill.r2 { background: #f5f5f5; color: #424242; border: 1px solid #bdbdbd; }
+  .rank-pill.r3 { background: #efebe9; color: #5d4037; border: 1px solid #bcaaa4; }
 
   /* モーダル共通 */
   .modal-overlay {
@@ -581,6 +593,7 @@
   <div class="action-bar">
     <button class="btn-action btn-vote" id="voteOpenBtn" onclick="openVoteModal()">📝 買い目登録</button>
     <button class="btn-action btn-shutuba" onclick="openShutubaModal()">🐎 出走馬確認</button>
+    <button class="btn-action btn-result-top" onclick="openPublicResultModal()">🏁 結果確認</button>
   </div>
 
   <div class="status-banner" id="statusBanner">
@@ -649,7 +662,7 @@
   </div>
 </div>
 
-<!-- ③ 結果入力モーダル（GASワンタップ取得対応） -->
+<!-- ③ 管理者用・結果入力モーダル（手動入力・クリア対応） -->
 <div class="modal-overlay" id="resultModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -657,7 +670,7 @@
       <button class="modal-close" onclick="closeModal('resultModal')">戻る</button>
     </div>
 
-    <button type="button" class="btn-full btn-info" id="gasResultBtn" style="margin-top:0; margin-bottom:8px;" onclick="fetchResultFromGas()">
+    <button type="button" class="btn-full btn-info" id="gasResultBtn" style="margin-top:0; margin-bottom:8px;" onclick="fetchResultFromGas(false)">
       🔄 結果を自動取得（1〜3着）
     </button>
     <div id="gasResultStatus" class="gas-status-msg">⏳ netkeibaから結果を取得中...</div>
@@ -728,7 +741,7 @@
       <div class="settings-section-title">🏇 対象レース管理：<span id="settingsRaceName"></span></div>
       <div id="settingsDeadlineNote" style="font-size:0.78rem; color:var(--sub); margin-bottom:6px;"></div>
       <button class="btn-full btn-lock" id="lockToggleBtn" onclick="toggleRaceLock()">🔓 締切にする</button>
-      <button class="btn-full btn-info" onclick="openResultFromSettings()">🏁 結果入力を開く</button>
+      <button class="btn-full btn-info" onclick="openResultFromSettings()">🏁 手動結果入力・クリアを開く</button>
     </div>
 
     <div class="settings-section">
@@ -765,6 +778,22 @@
     <div id="gasShutubaStatus" class="gas-status-msg">⏳ netkeibaから出走馬を取得中...</div>
     <div id="shutubaListBody" style="margin-top:10px;"></div>
     <button class="btn-full btn-gray" onclick="closeModal('shutubaModal')">戻る</button>
+  </div>
+</div>
+
+<!-- ⑧ 全員用・結果確認＆ワンタップ確定モーダル -->
+<div class="modal-overlay" id="publicResultModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="publicResultModalTitle">🏁 レース結果確認</span>
+      <button class="modal-close" onclick="closeModal('publicResultModal')">戻る</button>
+    </div>
+    <button type="button" class="btn-full btn-info" id="gasPublicResultBtn" style="margin-top:0;" onclick="fetchResultFromGas(true)">
+      🔄 結果を自動取得＆確定（netkeiba）
+    </button>
+    <div id="gasPublicResultStatus" class="gas-status-msg">⏳ netkeibaから結果を取得中...</div>
+    <div id="publicResultBody" style="margin-top:10px;"></div>
+    <button class="btn-full btn-gray" onclick="closeModal('publicResultModal')">戻る</button>
   </div>
 </div>
 
@@ -1078,7 +1107,7 @@ async function pullFromFirebase(silent = false) {
   }
 }
 
-// ==================== GAS ワンタップ自動取得 ====================
+// ==================== GAS ワンタップ自動取得（出走馬＆結果） ====================
 function openShutubaModal() {
   const raceMeta = RACES.find(r => r.id === currentRaceId);
   document.getElementById("shutubaModalTitle").textContent = `🐎 ${raceMeta.name} 出走馬一覧`;
@@ -1098,9 +1127,10 @@ function renderShutubaList() {
     <table class="shutuba-table">
       <thead>
         <tr>
-          <th style="width:44px;">枠</th>
-          <th style="width:44px;">馬番</th>
+          <th style="width:40px;">枠</th>
+          <th style="width:40px;">馬番</th>
           <th style="text-align:left; padding-left:10px;">馬名</th>
+          <th style="width:68px; text-align:right; padding-right:8px;">単勝</th>
         </tr>
       </thead>
       <tbody>
@@ -1109,12 +1139,14 @@ function renderShutubaList() {
             <td><span class="waku-badge waku-${h.waku || 1}">${h.waku || "-"}</span></td>
             <td><strong>${h.umaban}</strong></td>
             <td class="horse-name">${escapeHtml(h.name)}</td>
+            <td style="text-align:right; padding-right:8px; font-weight:bold; color:var(--danger);">${h.odds ? escapeHtml(h.odds) + "倍" : "-"}</td>
           </tr>
         `).join("")}
       </tbody>
     </table>
   `;
 }
+
 
 async function fetchShutubaFromGas() {
   const raceMeta = RACES.find(r => r.id === currentRaceId);
@@ -1151,11 +1183,66 @@ async function fetchShutubaFromGas() {
   }
 }
 
-async function fetchResultFromGas() {
+// 全員用：結果確認モーダルを開く
+function openPublicResultModal() {
+  const raceMeta = RACES.find(r => r.id === currentRaceId);
+  document.getElementById("publicResultModalTitle").textContent = `🏁 ${raceMeta.name} 結果確認`;
+  document.getElementById("gasPublicResultStatus").style.display = "none";
+  renderPublicResultBody();
+  document.getElementById("publicResultModal").classList.add("open");
+}
+
+function renderPublicResultBody() {
+  const rData = getRaceData(currentRaceId);
+  const body = document.getElementById("publicResultBody");
+
+  if (!rData.result) {
+    body.innerHTML = `<p style="text-align:center; color:var(--sub); font-size:0.84rem; padding:14px;">まだレース結果が確定していません。<br>レース終了後に上の「結果を自動取得＆確定」ボタンを押してください。</p>`;
+    return;
+  }
+
+  const { first, second, third, totalHorses } = rData.result;
+  const ranks = [
+    { rank: 1, label: "🥇 1着", uma: first, cls: "r1" },
+    { rank: 2, label: "🥈 2着", uma: second, cls: "r2" },
+    { rank: 3, label: "🥉 3着", uma: third, cls: "r3" }
+  ];
+
+  body.innerHTML = `
+    <table class="shutuba-table">
+      <thead>
+        <tr>
+          <th style="width:68px;">着順</th>
+          <th style="width:42px;">枠</th>
+          <th style="width:44px;">馬番</th>
+          <th style="text-align:left; padding-left:10px;">馬名</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${ranks.map(item => {
+          const found = (rData.horses || []).find(h => Number(h.umaban) === Number(item.uma));
+          const waku = found && found.waku ? found.waku : horseToWaku(item.uma, totalHorses);
+          const name = found ? found.name : "（出走馬未取得）";
+          return `
+            <tr>
+              <td><span class="rank-pill ${item.cls}">${item.label}</span></td>
+              <td><span class="waku-badge waku-${waku}">${waku}</span></td>
+              <td><strong>${item.uma}</strong></td>
+              <td class="horse-name">${escapeHtml(name)}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+// isPublicAutoSave = true の場合は取得後にそのまま確定＆保存まで実行
+async function fetchResultFromGas(isPublicAutoSave = false) {
   const raceMeta = RACES.find(r => r.id === currentRaceId);
   const year = new Date().getFullYear();
-  const btn = document.getElementById("gasResultBtn");
-  const statusEl = document.getElementById("gasResultStatus");
+  const btn = document.getElementById(isPublicAutoSave ? "gasPublicResultBtn" : "gasResultBtn");
+  const statusEl = document.getElementById(isPublicAutoSave ? "gasPublicResultStatus" : "gasResultStatus");
 
   btn.disabled = true;
   statusEl.textContent = "⏳ netkeibaから着順を取得中...";
@@ -1168,15 +1255,30 @@ async function fetchResultFromGas() {
     const json = await res.json();
 
     if (json.status === "ok" && json.result && json.result.length >= 3) {
-      document.getElementById("res1").value = json.result[0].umaban;
-      document.getElementById("res2").value = json.result[1].umaban;
-      document.getElementById("res3").value = json.result[2].umaban;
+      const f = Number(json.result[0].umaban);
+      const s = Number(json.result[1].umaban);
+      const t = Number(json.result[2].umaban);
       const rData = getRaceData(currentRaceId);
-      if (rData.horses && rData.horses.length > 0) {
-        document.getElementById("resHorses").value = rData.horses.length;
+      const totalH = (rData.horses && rData.horses.length > 0) ? rData.horses.length : 18;
+
+      if (isPublicAutoSave) {
+        rData.result = { first: f, second: s, third: t, totalHorses: totalH };
+        if (rData.manualPoints) delete rData.manualPoints;
+        rData.locked = true;
+        rData.lockMode = "locked";
+        await saveAppState();
+        renderPublicResultBody();
+        renderAll();
+        statusEl.textContent = `✅ 1着:${f}番 / 2着:${s}番 / 3着:${t}番 で確定し、ポイントを集計しました！`;
+        statusEl.style.color = "var(--primary)";
+      } else {
+        document.getElementById("res1").value = f;
+        document.getElementById("res2").value = s;
+        document.getElementById("res3").value = t;
+        document.getElementById("resHorses").value = totalH;
+        statusEl.textContent = `✅ 1着:${f}番 / 2着:${s}番 / 3着:${t}番 を取得しました！下の「結果を確定」を押してください。`;
+        statusEl.style.color = "var(--primary)";
       }
-      statusEl.textContent = `✅ 1着:${json.result[0].umaban}番 / 2着:${json.result[1].umaban}番 / 3着:${json.result[2].umaban}番 を取得しました！下の「結果を確定」を押してください。`;
-      statusEl.style.color = "var(--primary)";
     } else {
       statusEl.textContent = `⚠️ ${json.message || "レース結果がまだ確定していません"}`;
       statusEl.style.color = "var(--danger)";
@@ -1754,7 +1856,7 @@ async function deleteSingleSavedBet(playerId, betIdx) {
   renderAll();
 }
 
-// ==================== 結果入力モーダル ====================
+// ==================== 管理者用・結果入力モーダル ====================
 function openResultModal() {
   const raceMeta = RACES.find(r => r.id === currentRaceId);
   const rData = getRaceData(currentRaceId);
