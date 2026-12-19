@@ -111,16 +111,19 @@
     white-space: nowrap;
   }
 
-  /* アクションバー（買い目登録のみ） */
+  /* アクションバー（買い目登録・出走馬確認） */
   .action-bar {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8px;
     margin-bottom: 10px;
   }
   .btn-action {
     width: 100%;
-    padding: 12px 10px;
+    padding: 12px 8px;
     border: none;
     border-radius: 8px;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: bold;
     color: #fff;
     cursor: pointer;
@@ -129,6 +132,7 @@
   }
   .btn-vote { background: var(--accent); }
   .btn-vote:disabled { background: #bdbdbd; cursor: not-allowed; box-shadow: none; }
+  .btn-shutuba { background: var(--primary); }
 
   /* ステータスバー */
   .status-banner {
@@ -310,6 +314,30 @@
     font-size: 0.9rem;
   }
 
+  /* 出馬表テーブル */
+  .shutuba-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-top: 8px;
+  }
+  .shutuba-table th, .shutuba-table td {
+    border-bottom: 1px solid #eee;
+    padding: 7px 6px;
+    text-align: center;
+  }
+  .shutuba-table th { background: #f4f6f5; color: var(--sub); font-size: 0.78rem; }
+  .shutuba-table td.horse-name { text-align: left; font-weight: bold; padding-left: 10px; }
+  .waku-badge {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.8rem;
+  }
+
   /* モーダル共通 */
   .modal-overlay {
     display: none;
@@ -456,6 +484,7 @@
     margin-top: 8px;
     color: #fff;
   }
+  .btn-full:disabled { background: #bdbdbd; cursor: not-allowed; }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-accent { background: var(--accent); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
@@ -501,10 +530,17 @@
     color: var(--primary);
     margin-bottom: 6px;
   }
+  .gas-status-msg {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--info);
+    margin-top: 6px;
+    text-align: center;
+    display: none;
+  }
 </style>
 </head>
 <body>
-
 <header>
   <div>
     <div class="header-title">🐎 <span id="yearText">2026</span>年 G1予想バトル</div>
@@ -544,6 +580,7 @@
 
   <div class="action-bar">
     <button class="btn-action btn-vote" id="voteOpenBtn" onclick="openVoteModal()">📝 買い目登録</button>
+    <button class="btn-action btn-shutuba" onclick="openShutubaModal()">🐎 出走馬確認</button>
   </div>
 
   <div class="status-banner" id="statusBanner">
@@ -612,15 +649,21 @@
   </div>
 </div>
 
-<!-- ③ 結果入力モーダル -->
+<!-- ③ 結果入力モーダル（GASワンタップ取得対応） -->
 <div class="modal-overlay" id="resultModal">
   <div class="modal-box">
     <div class="modal-header">
       <span id="resultModalTitle">🏁 レース結果入力</span>
       <button class="modal-close" onclick="closeModal('resultModal')">戻る</button>
     </div>
-    <p style="font-size:0.82rem; color:var(--sub); margin-bottom:10px;">
-      1着〜3着の<strong>馬番（1〜18）</strong>を入力してください。枠連は馬番から自動判定します。
+
+    <button type="button" class="btn-full btn-info" id="gasResultBtn" style="margin-top:0; margin-bottom:8px;" onclick="fetchResultFromGas()">
+      🔄 結果を自動取得（1〜3着）
+    </button>
+    <div id="gasResultStatus" class="gas-status-msg">⏳ netkeibaから結果を取得中...</div>
+
+    <p style="font-size:0.82rem; color:var(--sub); margin:8px 0 10px;">
+      自動取得または手動で1着〜3着の<strong>馬番（1〜18）</strong>を入力してください。枠連は馬番から自動判定します。
     </p>
     <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;">
       <div>
@@ -708,9 +751,27 @@
     <button class="btn-full btn-danger" onclick="resetAllData()">⚠️ 全データを初期化（デバッグ用）</button>
   </div>
 </div>
+
+<!-- ⑦ 出走馬確認モーダル（GASワンタップ取得対応） -->
+<div class="modal-overlay" id="shutubaModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="shutubaModalTitle">🐎 出走馬一覧</span>
+      <button class="modal-close" onclick="closeModal('shutubaModal')">戻る</button>
+    </div>
+    <button type="button" class="btn-full btn-primary" id="gasShutubaBtn" style="margin-top:0;" onclick="fetchShutubaFromGas()">
+      🔄 出走馬を自動取得（netkeiba）
+    </button>
+    <div id="gasShutubaStatus" class="gas-status-msg">⏳ netkeibaから出走馬を取得中...</div>
+    <div id="shutubaListBody" style="margin-top:10px;"></div>
+    <button class="btn-full btn-gray" onclick="closeModal('shutubaModal')">戻る</button>
+  </div>
+</div>
+
 <script>
 // ==================== 定数・マスターデータ ====================
 const DEFAULT_FIREBASE_URL = "https://keiba-g1-battle-default-rtdb." + "firebaseio.com";
+const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzHhMLdXhJwm44VCEt1xC7SiAlTfXIqwzMFE_fAdKOQcdDtEWqiVUKua869qxnmoWta9g/exec";
 const SETTINGS_PASSWORD = "0414";
 const AUTO_CLOSE_MINUTES = 5;
 
@@ -767,7 +828,6 @@ let draftBets = [];
 let selectedNums = [];
 let axisNum = null;
 let formCols = [[], [], []];
-
 function getRaceDeadlineDate(raceMeta) {
   if (!raceMeta) return null;
   const year = new Date().getFullYear();
@@ -944,10 +1004,13 @@ function initRaceSelect() {
 
 function getRaceData(raceId) {
   if (!appState.races[raceId]) {
-    appState.races[raceId] = { locked: false, lockMode: "auto", result: null, votes: {} };
+    appState.races[raceId] = { locked: false, lockMode: "auto", result: null, votes: {}, horses: [] };
   }
   if (!appState.races[raceId].votes) {
     appState.races[raceId].votes = {};
+  }
+  if (!appState.races[raceId].horses) {
+    appState.races[raceId].horses = [];
   }
   return appState.races[raceId];
 }
@@ -1012,6 +1075,117 @@ async function pullFromFirebase(silent = false) {
     }
   } catch (e) {
     badge.textContent = "⚠️ 接続失敗";
+  }
+}
+
+// ==================== GAS ワンタップ自動取得 ====================
+function openShutubaModal() {
+  const raceMeta = RACES.find(r => r.id === currentRaceId);
+  document.getElementById("shutubaModalTitle").textContent = `🐎 ${raceMeta.name} 出走馬一覧`;
+  document.getElementById("gasShutubaStatus").style.display = "none";
+  renderShutubaList();
+  document.getElementById("shutubaModal").classList.add("open");
+}
+
+function renderShutubaList() {
+  const rData = getRaceData(currentRaceId);
+  const body = document.getElementById("shutubaListBody");
+  if (!rData.horses || rData.horses.length === 0) {
+    body.innerHTML = `<p style="text-align:center; color:var(--sub); font-size:0.84rem; padding:14px;">まだ出走馬データが取得されていません。<br>上の「出走馬を自動取得」ボタンを押してください。</p>`;
+    return;
+  }
+  body.innerHTML = `
+    <table class="shutuba-table">
+      <thead>
+        <tr>
+          <th style="width:44px;">枠</th>
+          <th style="width:44px;">馬番</th>
+          <th style="text-align:left; padding-left:10px;">馬名</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rData.horses.map(h => `
+          <tr>
+            <td><span class="waku-badge waku-${h.waku || 1}">${h.waku || "-"}</span></td>
+            <td><strong>${h.umaban}</strong></td>
+            <td class="horse-name">${escapeHtml(h.name)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+async function fetchShutubaFromGas() {
+  const raceMeta = RACES.find(r => r.id === currentRaceId);
+  const year = new Date().getFullYear();
+  const btn = document.getElementById("gasShutubaBtn");
+  const statusEl = document.getElementById("gasShutubaStatus");
+
+  btn.disabled = true;
+  statusEl.textContent = "⏳ netkeibaから出走馬を取得中...";
+  statusEl.style.color = "var(--info)";
+  statusEl.style.display = "block";
+
+  try {
+    const url = `${GAS_WEBAPP_URL}?mode=shutuba&raceName=${encodeURIComponent(raceMeta.name)}&year=${year}`;
+    const res = await fetch(url);
+    const json = await res.json();
+
+    if (json.status === "ok" && json.horses && json.horses.length > 0) {
+      const rData = getRaceData(currentRaceId);
+      rData.horses = json.horses;
+      await saveAppState();
+      renderShutubaList();
+      statusEl.textContent = `✅ ${json.horses.length}頭を取得して保存しました！`;
+      statusEl.style.color = "var(--primary)";
+    } else {
+      statusEl.textContent = `⚠️ ${json.message || "出馬表がまだ公開されていません"}`;
+      statusEl.style.color = "var(--danger)";
+    }
+  } catch (e) {
+    statusEl.textContent = "⚠️ 通信エラーが発生しました。時間をおいてお試しください。";
+    statusEl.style.color = "var(--danger)";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function fetchResultFromGas() {
+  const raceMeta = RACES.find(r => r.id === currentRaceId);
+  const year = new Date().getFullYear();
+  const btn = document.getElementById("gasResultBtn");
+  const statusEl = document.getElementById("gasResultStatus");
+
+  btn.disabled = true;
+  statusEl.textContent = "⏳ netkeibaから着順を取得中...";
+  statusEl.style.color = "var(--info)";
+  statusEl.style.display = "block";
+
+  try {
+    const url = `${GAS_WEBAPP_URL}?mode=result&raceName=${encodeURIComponent(raceMeta.name)}&year=${year}`;
+    const res = await fetch(url);
+    const json = await res.json();
+
+    if (json.status === "ok" && json.result && json.result.length >= 3) {
+      document.getElementById("res1").value = json.result[0].umaban;
+      document.getElementById("res2").value = json.result[1].umaban;
+      document.getElementById("res3").value = json.result[2].umaban;
+      const rData = getRaceData(currentRaceId);
+      if (rData.horses && rData.horses.length > 0) {
+        document.getElementById("resHorses").value = rData.horses.length;
+      }
+      statusEl.textContent = `✅ 1着:${json.result[0].umaban}番 / 2着:${json.result[1].umaban}番 / 3着:${json.result[2].umaban}番 を取得しました！下の「結果を確定」を押してください。`;
+      statusEl.style.color = "var(--primary)";
+    } else {
+      statusEl.textContent = `⚠️ ${json.message || "レース結果がまだ確定していません"}`;
+      statusEl.style.color = "var(--danger)";
+    }
+  } catch (e) {
+    statusEl.textContent = "⚠️ 通信エラーが発生しました。時間をおいてお試しください。";
+    statusEl.style.color = "var(--danger)";
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -1585,6 +1759,7 @@ function openResultModal() {
   const raceMeta = RACES.find(r => r.id === currentRaceId);
   const rData = getRaceData(currentRaceId);
   document.getElementById("resultModalTitle").textContent = `🏁 ${raceMeta.name} 結果入力`;
+  document.getElementById("gasResultStatus").style.display = "none";
 
   if (rData.result) {
     document.getElementById("res1").value = rData.result.first;
@@ -1595,7 +1770,7 @@ function openResultModal() {
     document.getElementById("res1").value = "";
     document.getElementById("res2").value = "";
     document.getElementById("res3").value = "";
-    document.getElementById("resHorses").value = 18;
+    document.getElementById("resHorses").value = (rData.horses && rData.horses.length > 0) ? rData.horses.length : 18;
   }
   document.getElementById("resultModal").classList.add("open");
 }
